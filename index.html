@@ -1453,6 +1453,7 @@ motes.userData.base=moteList.map(function(p){return p.slice();});
    lamp (-2.95,·,-1.35), tea table (0.55,·,1.15). Web lights, flame sprites,
    twinkle points and every click action are re-fitted onto the model. */
 var glbPleats=[],glbGlassMat=null,glbFlameMeshes=[],pleatTween=null,glbEmissives=[],glbLampMats=[],glbAuroraMat=null;
+var portraitFrames=[];
 var glbLoaded=false; /* once true, frameCamera frames the small Blender room, not the big procedural one */
 /* light-up ritual: the room starts near-dark, then fire, tree lights,
    lamp and the model's own emissive bulbs bloom over ~3.4s */
@@ -1759,7 +1760,31 @@ function onCabinGLB(gltf){
   if(pc){
     clearFramePrints();
     frameMats=[];frameOrigMaps=[];frameRatios=[];
-    [pc].concat(prefixed('print_canvas')).forEach(function(mesh){
+    /* 左墙的上排放两个独立相框，下排保留原来的单人照。
+       沿用模型原有的画框和背板，按相册顺序分配各自的照片。 */
+    function topFirst(a,b){return b.position.y-a.position.y;}
+    var portraits=prefixed('print_canvas').sort(topFirst);
+    var borders=prefixed('print_frame').sort(topFirst);
+    if(portraits.length===2&&borders.length===2){
+      [portraits,borders].forEach(function(parts){
+        var left=parts[0],lower=parts[1],right=left.clone(false);
+        right.name=left.name+'_right';
+        left.parent.add(right);
+        left.scale.multiplyScalar(0.83);
+        right.scale.copy(left.scale);
+        left.position.x=-2.90;right.position.x=-2.20;
+        lower.position.x=-2.55;lower.position.y=2.51;
+        parts.push(right);
+      });
+      portraitFrames=portraits.concat(borders).map(function(mesh){
+        return {mesh:mesh,y:mesh.position.y,height:mesh.scale.y};
+      });
+      borders.forEach(function(border,i){
+        border.userData.photoSlot=i+1;
+        regClick(border,'photo');
+      });
+    }
+    [pc].concat(portraits).forEach(function(mesh){
       mesh.geometry.computeBoundingBox();
       var bounds=mesh.geometry.boundingBox,size=bounds.getSize(new THREE.Vector3());
       var mat=new THREE.MeshBasicMaterial({color:0xfff8ee});
@@ -2546,6 +2571,12 @@ function frameCamera(){
        bookshelf top / painting / window arch run across the upper
        frame, floor fills the bottom, tea table in the foreground. */
     if(typeof glbLoaded!=='undefined'&&glbLoaded){
+      /* Keep portrait photos proportional when the narrow view scales the room. */
+      var frameScale=portrait?0.76/1.34:1;
+      portraitFrames.forEach(function(f){
+        f.mesh.scale.y=f.height*frameScale;
+        f.mesh.position.y=2.95+(f.y-2.95)*frameScale;
+      });
       if(portrait){
         /* A 10.2-wide panorama cannot fit a 0.46-aspect frame at natural
            scale, so portrait stages the room 0.7× narrower (cabin.scale.x)
@@ -2557,7 +2588,10 @@ function frameCamera(){
            squeeze so the fire/tree/lamp glow stays on its furniture. */
         cabin.scale.x=0.76;cabin.scale.y=1.34;
         camera.fov=56;camera.updateProjectionMatrix();
-        camera.position.set(0,2.75,6.85);controls.target.set(0,2.25,-1.0);
+        /* Allow for the leftmost photo and the thumbnail strip on slim phones. */
+        var wallCenter=a<0.57?-0.235:0;
+        var wallDistance=Math.max(6.85,Math.min(7.4,2.39/(a*Math.tan(28*Math.PI/180))-2.25));
+        camera.position.set(wallCenter,2.75,wallDistance);controls.target.set(wallCenter,2.25,-1.0);
         fireLight.position.x=0.78;treeGlowLight.position.x=-0.90;lampLight.position.x=-2.30;
         candleGlowSpr.position.x=0.78;tableGlowSpr.position.x=0.42;fireGlowSpr.position.x=0.78;
       }else{
@@ -2917,8 +2951,14 @@ function viewGiftPhoto(i){
 on('photoPrev',function(){viewGiftPhoto(photoIndex-1);});
 on('photoNext',function(){viewGiftPhoto(photoIndex+1);});
 on('photoClose',function(){photoViewer.close();});
-photoViewer.addEventListener('click',function(e){if(e.target===largePhoto||e.target===photoViewer)photoViewer.close();});
-photoViewer.addEventListener('close',function(){largePhoto.removeAttribute('src');});
+/* A tap that opens the dialog on pointerup must not close it on the following click. */
+var previewPress=null;
+photoViewer.addEventListener('pointerdown',function(e){previewPress=e.target;});
+photoViewer.addEventListener('click',function(e){
+  if(e.target===previewPress&&(e.target===largePhoto||e.target===photoViewer))photoViewer.close();
+  previewPress=null;
+});
+photoViewer.addEventListener('close',function(){previewPress=null;largePhoto.removeAttribute('src');});
 photoViewer.addEventListener('keydown',function(e){
   e.stopPropagation();
   if(e.key==='ArrowLeft')viewGiftPhoto(photoIndex-1);
