@@ -1676,12 +1676,11 @@ function makeKeepsake(g,lid,round,wrap,rib1,rib2,bowMat){
   return {round:round,rim:rim,time:0,show:0,actor:null};
 }
 
-/* 玩偶各关节独立转动。同一关节上的零件合并成一次绘制，第一次开盒才建模。
+/* 小猪和蛋仔共用材质，静态零件按组或关节合并绘制，蛋仔第一次开盒才建模。
    小屋里炉火和树灯亮度变化很大，给搪胶玩偶单独做柔和的顶光、暖色轮廓光。 */
-var eggFinish;
-function buildEgg(d){
-  var surprise=d.surprise,fishy=surprise.round;
-  if(!eggFinish)eggFinish=new THREE.ShaderMaterial({
+var toyFinish;
+function toyParts(){
+  if(!toyFinish)toyFinish=new THREE.ShaderMaterial({
     vertexColors:true,
     vertexShader:[
       'varying vec3 N,V,tint;',
@@ -1706,7 +1705,6 @@ function buildEgg(d){
       '}'
     ].join('\n')
   });
-  var ink=0x24232a,black=0x110f18,cream=0xffe5bc,snowy=0xfffdf6;
   var sphere=new THREE.SphereGeometry(1,16,12),smooth=new THREE.SphereGeometry(1,36,24);
   function joint(parent,x,y,z){
     var node=new THREE.Group();node.position.set(x,y,z);parent.add(node);return node;
@@ -1727,20 +1725,27 @@ function buildEgg(d){
   function oval(col,x,y,z,rx,ry,rz,ax,ay,az){
     add(rx>0.27?smooth:sphere,col,x,y,z,rx,ry,rz,ax,ay,az);
   }
-  function stroke(col,rad,points){
+  function stroke(col,rad,points,steps){
     var curve=new THREE.CatmullRomCurve3(points.map(function(v){return new THREE.Vector3(v[0],v[1],v[2]);}));
-    add(new THREE.TubeGeometry(curve,14,rad,7),col,0,0,0,1,1,1);
+    add(new THREE.TubeGeometry(curve,steps||14,rad,7),col,0,0,0,1,1,1);
   }
   function part(parent,create){
-    xyz=[];norm=[];colors=[];indices=[];create();
+    xyz=[];norm=[];colors=[];indices=[];create(xyz,norm,colors,indices);
     var geo=new THREE.BufferGeometry();
     geo.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
     geo.setAttribute('normal',new THREE.Float32BufferAttribute(norm,3));
     geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
     geo.setIndex(indices);
-    var m=new THREE.Mesh(geo,eggFinish);parent.add(m);return m;
+    var m=new THREE.Mesh(geo,toyFinish);parent.add(m);return m;
   }
 
+  return {joint:joint,part:part,add:add,oval:oval,stroke:stroke};
+}
+
+function buildEgg(d){
+  var surprise=d.surprise,fishy=surprise.round;
+  var toy=toyParts(),joint=toy.joint,part=toy.part,oval=toy.oval,stroke=toy.stroke;
+  var ink=0x24232a,black=0x110f18,cream=0xffe5bc,snowy=0xfffdf6;
   var anchor=joint(d.g,0,surprise.rim,0),aim=joint(anchor,0,0,0);
   var body=joint(aim,0,0,0),antenna=joint(body,0,0.94,0),eyes=[],feet=[];
   anchor.rotation.y=-d.g.rotation.y;
@@ -1800,7 +1805,7 @@ function buildEgg(d){
 
   if(fishy){
     fish=joint(left.lower,0,-0.36,0.10);
-    part(fish,function(){
+    part(fish,function(xyz,norm,colors,indices){
       // 从尾柄到鱼吻放样，背部和腹部用同一套截面，转过来两侧都能看到眼睛。
       var sections=[[-0.19,0,0.112,0.067],[0.03,0,0.105,0.095],[0.31,0.038,0.212,0.173],
         [0.65,0.069,0.318,0.235],[0.97,0.08,0.354,0.259],[1.23,0.065,0.31,0.242],
@@ -1858,16 +1863,18 @@ function animateKeepsake(d,dt){
   var t=k.show,ready=giftEase(k.time,0.65,1.035);
   var spring=reduced?0:Math.sin(2*Math.PI*giftEase(k.time,0.64,1.04));
   var idle=reduced?0:0.022*Math.sin(t*3.2);
-  var wind=giftEase(t,0.04,0.52)-giftEase(t,0.52,0.89);
-  var swing=giftEase(t,0.51,0.91)-giftEase(t,1.01,1.73);
-  var reach=giftEase(t,0.55,0.935)-giftEase(t,0.98,1.53);
-  var follow=giftEase(t,0.72,1.04)-giftEase(t,1.04,1.81);
+  // 举到头侧，屈肘略停，再从外侧落下、收进胸前。回程先展开手臂，随后再抬手。
+  var swing=t*2.5; // 只加快挥鱼动作，眨眼、呼吸和另一只蛋仔保持原速。
+  var lift=giftEase(swing,0,0.50)-giftEase(swing,0.62,1.43)+0.92*giftEase(swing,2.17,2.84);
+  var bend=giftEase(swing,0.06,0.56)-giftEase(swing,0.72,1.42)+0.93*giftEase(swing,2.24,2.91);
+  var arm=giftEase(swing,1.00,1.73)-giftEase(swing,1.99,2.51);
+  var follow=giftEase(swing,1.06,1.68)-giftEase(swing,2.08,2.64);
   var greet=giftEase(t,0,0.38)-giftEase(t,1.98,2.52);
   var wave=Math.sin(8.8*(t-0.39)),wrist=Math.sin(8.8*(t-0.48));
-  var hop=k.round?0.156*reach+0.095*wind:0.058*greet*(1+Math.cos((t-0.5)*8.8));
+  var hop=k.round?0.052*lift-0.018*follow:0.058*greet*(1+Math.cos((t-0.5)*8.8));
   // 根据实时镜头方向转身，拖动视角后仍能看到表情。
   p.anchor.position.set(0,k.rim+(-0.298+(k.round?0.513:0.495)*rise+0.071*spring+0.095*Math.sin(Math.PI*giftEase(k.time,0.65,1.04))+idle+hop*ready),
-    (0.015+(k.round?0.25*reach:0))*rise);
+    0.015*rise);
   var eye=p.direction;p.anchor.getWorldPosition(eye);eye.subVectors(camera.position,eye);
   var yaw=Math.atan2(eye.x,eye.z);
   var pitch=Math.min(0.94,Math.atan2(eye.y,Math.hypot(eye.x,eye.z)));
@@ -1875,32 +1882,36 @@ function animateKeepsake(d,dt){
   var size=(k.round?0.315:0.294)*giftEase(k.time,0.26,0.78);
   p.aim.scale.setScalar(size);
   var pose=ready*(reduced?0.54:1);
-  var roll=pose*(k.round?0.1*wind-0.18*follow-0.046:0.11+greet*(0.085+0.058*wave));
-  p.body.rotation.set((k.round?-0.20*wind+0.235*follow:0.10*greet*Math.cos(t*6))*pose,
-    (k.round?0.20*wind-0.27*reach:0.09*greet*wave)*pose,roll);
-  var squash=0.074*spring+idle*0.36;
+  var roll=pose*(k.round?0.018-0.105*lift+0.025*follow:0.11+greet*(0.085+0.058*wave));
+  p.body.rotation.set((k.round?-0.040*lift+0.028*follow:0.10*greet*Math.cos(t*6))*pose,
+    (k.round?-0.11*lift+0.29*arm:0.09*greet*wave)*pose,roll);
+  var squash=0.074*spring+(k.round?0:idle*0.36);
   p.body.scale.set(1-squash*0.5,1+squash,1-squash*0.5);
-  p.antenna.rotation.z=-roll*0.62+spring*0.45+pose*(k.round?0.42*(reach-follow):0.23*greet*wrist);
-  p.antenna.rotation.x=pose*(k.round?0.23*wind-0.41*reach+0.18*follow:0.16*Math.sin(t*6)*greet);
+  p.antenna.rotation.z=-roll*0.62+spring*0.45+pose*(k.round?0.43*(bend-lift)+0.49*(arm-follow):0.23*greet*wrist);
+  p.antenna.rotation.x=pose*(k.round?0.14*bend-0.13*follow:0.16*Math.sin(t*6)*greet);
   var blink=Math.max(0,1-Math.abs(((t+(k.round?2.24:1.21))%3.2)-3.02)/0.098);
   p.eyes.forEach(function(e){e.scale.y=1-0.975*blink;});
-  p.feet[0].rotation.x=-ready*(k.round?0.26+0.76*reach:0.30+0.15*greet*wave);
-  p.feet[1].rotation.x=-ready*(k.round?0.19+0.22*wind:0.28-0.15*greet*wave);
+  p.feet[0].rotation.x=-ready*(k.round?0.26+0.28*arm:0.30+0.15*greet*wave);
+  p.feet[1].rotation.x=-ready*(k.round?0.19+0.22*lift:0.28-0.15*greet*wave);
   var l=p.left,r=p.right;
   if(k.round){
-    // 肩膀先后撤，前臂随即向镜头送出，鱼头稍迟扫过，最后弹回到手边。
-    var hold=giftEase(t,0,0.40)-giftEase(t,1.18,1.82);
-    l.upper.rotation.set(-0.2-0.98*reach+0.36*wind,0,-(0.18+1.77*ready+pose*(0.5*hold-1.03*swing)),'ZXY');
-    l.lower.rotation.set(-0.16-0.13*reach,0,-ready*(0.68+0.065*wind-0.44*swing),'ZXY');
-    r.upper.rotation.set(-0.51-0.66*ready,0,0.4*rise-0.55*pose*hold,'ZXY');
-    r.lower.rotation.set(-0.62,-0.64*ready,-0.84*ready);
-    var sweep=giftEase(t,0.62,0.988)-giftEase(t,1.07,1.69);
-    p.turn.set(-0.09+0.48*follow,-0.06+pose*(0.11*wind-0.84*sweep),
-      1.1+pose*(-0.37*hold-0.025*wind-0.76*sweep)+idle,'YZX');
-    p.fish.quaternion.copy(l.upper.quaternion).multiply(l.lower.quaternion).invert();
+    // 上臂向外抬，前臂屈起。落下时肩部往前绕，手掌沿弧线靠近胸口。
+    var cross=ready*arm,raise=ready*lift,curl=ready*bend;
+    l.upper.position.set(-0.842+0.10*cross,-0.115+0.119*raise-0.112*cross,0.09+0.34*cross);
+    l.upper.rotation.set(-0.20-0.74*ready-0.66*raise,-1.18*ready-0.11*raise+1.06*cross,-0.18*(1-ready),'YXZ');
+    l.lower.rotation.set(-0.28-0.46*ready-1.82*curl,-0.80*ready-0.38*curl+1.25*cross,0,'YXZ');
+    l.lower.quaternion.premultiply(p.fishTurn.copy(l.upper.quaternion).invert());
+    r.upper.rotation.set(-0.51-0.36*ready-0.29*raise,0,0.5*rise+0.40*cross-0.55*raise,'ZXY');
+    r.lower.rotation.set(-0.42,-0.32*ready,-0.49*ready-0.28*raise);
+    // 鱼尾跟着手掌走。手腕分别控制鱼头仰角和转向，落到胸口时鱼身才放平。
+    var sweep=giftEase(swing,0.83,1.78)-giftEase(swing,2.03,2.67);
+    var tip=giftEase(swing,0.10,0.61)-giftEase(swing,0.80,1.46)+0.98*giftEase(swing,2.20,2.95);
+    var tilt=0.35+1.63*tip-0.35*follow;
+    p.turn.set(0,Math.PI*(ready*sweep-1),ready*(tilt+idle*0.55),'YZX');
+    p.fish.quaternion.copy(p.body.quaternion).multiply(l.upper.quaternion).multiply(l.lower.quaternion).invert();
     p.fish.quaternion.multiply(p.fishTurn.setFromEuler(p.turn));
     p.fish.visible=k.time>0.63;
-    p.fish.scale.setScalar(Math.max(0.001,giftEase(k.time,0.63,1))*(1+0.075*reach));
+    p.fish.scale.setScalar(Math.max(0.001,giftEase(k.time,0.63,1)));
   }else{
     // 肘和手尖错开一点节拍，三次招手后把手放回盒沿。
     l.upper.rotation.set(-0.46-0.08*greet,0,-0.64*rise,'ZXY');
@@ -1916,7 +1927,9 @@ function keepsakeScale(){return cabin.scale.x<1?0.858:1;}
 function toggleCabinGift(d){
   d.open=!d.open;
   if(d.open){
-    burst=1;toast('礼物打开了：'+giftBlessingText());
+    // 蛋仔礼盒只渐亮盒底，避免触发照亮整间小屋的树灯闪光。
+    if(!d.surprise)burst=1;
+    toast(d.surprise?'礼物打开了：嘎达嘎达':'礼物打开了：'+giftBlessingText());
     if(d.surprise&&!reduced&&!dolly.active&&!cine.active){
       if(giftShot)giftShot.age=0;
       else{
@@ -1924,7 +1937,10 @@ function toggleCabinGift(d){
         var b=giftData[1].g.getWorldPosition(new THREE.Vector3());
         var center=a.lerp(b,0.5);center.y+=0.78*keepsakeScale();
         var span=Math.min(1,camera.aspect);
-        var distance=Math.max(3.02,(span<0.85?1.11:1.14)/(span*Math.tan(camera.fov*Math.PI/360)));
+        // 窄屏给左侧挥鱼留出完整的半圆空间。
+        if(camera.aspect<1.22)center.x-=0.21*keepsakeScale();
+        var halfWidth=camera.aspect<1.22?1.385*keepsakeScale():1.14;
+        var distance=Math.max(3.02,halfWidth/(span*Math.tan(camera.fov*Math.PI/360)));
         var offset=camera.position.clone().sub(center);
         if(offset.length()>distance*1.12&&offset.z>0.48*offset.length()){
           var dest=center.clone().addScaledVector(new THREE.Vector3(-0.16,0.47,0.92).normalize(),distance);
@@ -1996,22 +2012,101 @@ buildGift(cabin,-2.45,1.30,{drum:true,color:0xa3243c,rib1:0xffd166,rib2:0xf2ead8
 buildGift(cabin,0.30,2.30,{y:0.615,s:0.36,color:0x2b5ea7,rib1:0xffd166,rib2:0xf2ead8,rot:0.4});
 buildGift(cabin,0.85,3.05,{s:0.7,color:0x5f4480,rib1:0xffe9a0,rib2:0xc22440,rot:-0.5});
 
-/* ---- the cat asleep on a red round mat in front of the fireplace
-   (the reference film has one; both cabins get it) ---- */
-function buildCat(parent,x,z,s){
-  var g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=0.5;g.scale.setScalar(s||1);parent.add(g);
-  var mat=cyl(0.44,0.44,0.035,std(0x7e1f2c,0.98),0,0.02,0,g,28);mat.scale.z=0.78;mat.castShadow=false;
-  var fur=std(0x2b2f38,0.95);
-  var body=sph(0.30,fur,0,0.15,0.02,g);body.scale.set(1.3,0.6,0.92);body.castShadow=false;
-  var head=sph(0.15,fur,0.32,0.17,0.10,g);head.castShadow=false;
-  var e1=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.1,4),fur);e1.position.set(0.25,0.31,0.10);g.add(e1);
-  var e2=e1.clone();e2.position.x=0.39;g.add(e2);
-  var tail=new THREE.Mesh(new THREE.TorusGeometry(0.30,0.042,8,20,Math.PI*1.3),fur);
-  tail.rotation.x=Math.PI/2;tail.rotation.z=0.7;tail.position.set(-0.04,0.06,0.04);g.add(tail);
-  clickable(g,'cat');
-  return g;
+/* 炉边的小猪。身体、脸和睡眠符号各合并成一个网格，随小屋一起转动。 */
+function buildSleepingPig(parent){
+  var toy=toyParts(),oval=toy.oval,stroke=toy.stroke;
+  var g=toy.joint(parent,0,0,0),pink=0xffc8cf,rose=0xf47991,ink=0x4c222e;
+  var shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.74,1.27),
+    new THREE.MeshBasicMaterial({map:softTex,color:0x280d10,transparent:true,opacity:0.78,depthWrite:false}));
+  shadow.rotation.x=-Math.PI/2;shadow.position.y=0.005;shadow.raycast=function(){};g.add(shadow);
+  toy.part(g,function(xyz,norm,colors){
+    // 绒垫、镶边和身下的一圈阴影。
+    oval(0xa42440,0,0.058,0,0.671,0.096,0.46);
+    // 把接触阴影烘进坐垫顶点色，手机关掉实时阴影也能看到。
+    for(var i=0;i<xyz.length;i+=3){
+      var x=xyz[i],z=xyz[i+2];
+      var shade=1-0.83*Math.exp(-Math.pow((x-0.22)/0.32,2)-Math.pow((z-0.16)/0.19,2))
+                 -0.74*Math.exp(-Math.pow((x+0.23)/0.31,2)-Math.pow((z+0.04)/0.20,2));
+      for(var c=0;c<3;c++)colors[i+c]*=Math.max(0.13,shade);
+    }
+    toy.add(new THREE.TorusGeometry(1,0.019,6,48),0xffc678,0,0.061,0,0.669,0.458,0.52,Math.PI/2);
+    // 露在小毯子外的后脚、卷尾和枕在脸下的前蹄。
+    oval(pink,-0.429,0.192,0.054,0.123,0.082,0.132,0,0.2,-0.15);
+    stroke(rose,0.017,[[-0.42,0.26,-0.09],[-0.55,0.339,-0.04],[-0.56,0.43,0],[-0.48,0.447,0.024],
+      [-0.466,0.383,0.055],[-0.534,0.35,0.07],[-0.606,0.389,0.098]],40);
+    oval(rose,-0.606,0.389,0.098,0.017,0.017,0.017);
+    oval(pink,-0.15,0.278,-0.075,0.336,0.183,0.244);
+    oval(0xee6895,-0.169,0.277,-0.075,0.336,0.211,0.283);
+    // 奶白色包边沿着毯子弯曲。
+    toy.add(new THREE.TorusGeometry(1,0.087,8,36),0xffedd8,-0.131,0.277,-0.075,0.282,0.208,0.28,0,Math.PI/2,0.14);
+    // 让心形贴花顺着毯面的弧度弯曲。
+    var heart=new THREE.Shape();
+    heart.moveTo(0,-0.058);
+    heart.bezierCurveTo(-0.118,0.016,-0.042,0.092,0,0.039);
+    heart.bezierCurveTo(0.042,0.092,0.118,0.016,0,-0.058);
+    var patch=new THREE.ShapeGeometry(heart,12),v=patch.attributes.position;
+    for(var k=0;k<v.count;k++){
+      var dx=v.getX(k)-0.131,a=0.72+v.getY(k)/0.225,r=Math.sqrt(1-Math.pow(dx/0.336,2));
+      v.setXYZ(k,dx,0.216*r*Math.sin(a),0.29*r*Math.cos(a));
+    }
+    patch.computeVertexNormals();toy.add(patch,0xffefe2,-0.169,0.277,-0.075,1,1,1);
+    [-1,1].forEach(function(s){
+      var x=0.197+s*0.178;
+      oval(pink,x,0.177,0.228,0.097,0.067,0.134,-0.065,s*0.22);
+      oval(0xff9ead,x+s*0.024,0.172,0.313,0.079,0.054,0.056,-0.065,s*0.22);
+    });
+  }).name='blanket';
+  var face=toy.joint(g,0.221,0.349,0.123);
+  face.name='face';face.rotation.set(-0.51,-0.28,-0.23,'YXZ');
+  toy.part(face,function(){
+    oval(0xffcfd4,0,0,0,0.342,0.246,0.261);
+    // 耳根圆、耳尖收窄，两侧稍稍向外翻。
+    var ear=new THREE.SphereGeometry(1,22,16),p=ear.attributes.position;
+    for(var i=0;i<p.count;i++){
+      var taper=1-0.43*p.getY(i);
+      p.setXYZ(i,p.getX(i)*taper,p.getY(i),p.getZ(i)*taper);
+    }
+    ear.computeVertexNormals();
+    [-1,1].forEach(function(s){
+      toy.add(ear,0xffa0ae,s*0.213,0.197,-0.022,0.084,0.131,0.064,-0.08,s*0.11,-s*0.43);
+      toy.add(ear,0xf57087,s*0.219,0.212,0.009,0.053,0.086,0.037,-0.08,s*0.11,-s*0.43);
+      // 眼线贴着圆脸，眼尾上翘。
+      var lid=[];
+      for(var j=-3;j<=3;j++){
+        var x=s*(0.177+j*0.016),y=0.009+0.033*j*j/9;
+        lid.push([x,y,0.261*Math.sqrt(1-x*x/(0.342*0.342)-y*y/(0.246*0.246))+0.004]);
+      }
+      stroke(ink,0.0155,lid);
+      [lid[0],lid[6]].forEach(function(pt){oval(ink,pt[0],pt[1],pt[2],0.0155,0.0155,0.0155);});
+      oval(0xff8fa1,s*0.215,-0.051,0.192,0.068,0.041,0.015,0.26,s*0.57);
+      oval(0xffb5bd,s*0.211,-0.046,0.209,0.016,0.007,0.005,0.16,s*0.52);
+    });
+    oval(0xe96880,0,-0.036,0.243,0.13,0.086,0.058);
+    oval(0xff9bad,0,-0.033,0.264,0.117,0.073,0.046);
+    [-1,1].forEach(function(s){oval(0xba405d,s*0.039,-0.033,0.307,0.014,0.029,0.006,0,0,0.17);});
+    for(var h=-1;h<=1;h++){
+      var hx=h*0.047,hy=0.313-0.012*Math.abs(h);
+      stroke(rose,0.012,[[hx,0.222,0.087],[hx-0.011,0.270,0.07],[hx-0.038,hy,0.056]]);
+      oval(rose,hx-0.038,hy,0.056,0.012,0.012,0.012);
+    }
+  });
+  // 静止的蓝色呼噜符号，与耳朵留出间隔。
+  var nap=toy.joint(g,-0.215,0.625,0.025);nap.rotation.set(-0.45,-0.23,0.13,'YXZ');
+  toy.part(nap,function(){
+    function zMark(x,y,r){
+      var pts=[[x-r,y+r,0],[x+r,y+r,0],[x-r,y-r,0],[x+r,y-r,0]];
+      var w=r*0.29;
+      pts.forEach(function(v,i){
+        if(i)stroke(0x69caff,w,[pts[i-1],v],1);
+        oval(0x69caff,v[0],v[1],0,w,w,w);
+      });
+    }
+    zMark(0,0,0.039);zMark(-0.103,0.127,0.056);
+  });
+  clickable(g,'pig');return g;
 }
-buildCat(cabin,0.7,-3.3,1.05);
+var sleepingPig=buildSleepingPig(cabin);
+sleepingPig.position.set(0.92,0,-3.05);
 
 /* ---- wall photo frames (slots 1,2; slot 0 is the painting) ---- */
 var frameMats=[paintMat];
@@ -2454,9 +2549,10 @@ function onCabinGLB(gltf){
     else if(n.indexOf('window_')===0||n==='curtain_rod')act='curtain';
     if(act)regClick(o,act);
   });
-  /* the cat on its red mat in front of this model's fireplace (fireplace
-     ≈ x 1.02, hearth front ≈ z -1.1; tea table sits at z ≈ 1.15) */
-  buildCat(cabin,1.02,-0.35,0.85);
+  // 主模型的地毯高 0.05，睡垫放在炉台和茶几之间。
+  sleepingPig.position.set(1.53,0.05,-0.345);
+  sleepingPig.visible=true;
+  regClick(sleepingPig,'pig');
   glbLoaded=true;
 }
 /* 手机和电脑共用一次预加载。双击打开时，浏览器允许加载同目录的脚本，
@@ -3278,6 +3374,8 @@ function frameCamera(){
     giftData.forEach(function(d){
       if(d.surprise)d.g.parent.scale.setScalar(keepsakeScale()).divide(cabin.scale);
     });
+    if(glbLoaded)sleepingPig.position.x=portrait?1.72:1.53;
+    sleepingPig.scale.setScalar(keepsakeScale()).divide(cabin.scale);
     placeRearFrame(portrait);
     cabinDefaultDistance=camera.position.distanceTo(controls.target);
   }else{
@@ -3369,11 +3467,7 @@ canvas.addEventListener('pointerup',function(e){
     }else handleAction(root.userData.action,root);
   }
 });
-/* mouse affordance: hovering a gift turns the cursor into a hand, so
-   the gift pile reads as clickable before the first click. Deliberately
-   cheap: it raycasts ONLY the gift targets (never the whole cabin
-   model), only when the pointer actually moved, at most ~8 times a
-   second — a per-frame scene raycast would jank the render loop. */
+/* 鼠标移到礼物、窗帘和小猪上时显示手形。只检测这些物件，每秒最多约 8 次。 */
 var hoverXY=null,hoverLast=0,hoverDone=null;
 canvas.addEventListener('pointermove',function(e){
   if(e.pointerType&&e.pointerType!=='mouse')return;
@@ -3385,7 +3479,7 @@ canvas.addEventListener('pointermove',function(e){
   var hit=false;
   if(state.mode==='particle')hit=ray.intersectObjects(pGiftMeshes,false).length>0;
   else if(giftData.length)hit=ray.intersectObjects(giftData.map(function(d){return d.g;}),true).length>0;
-  if(!hit&&state.mode==='cabin')hit=ray.intersectObjects([curtainGlass,curtains.group],true).length>0;
+  if(!hit&&state.mode==='cabin')hit=ray.intersectObjects([curtainGlass,curtains.group,sleepingPig],true).length>0;
   canvas.style.cursor=hit?'pointer':'';
 });
 var burst=0,waveSpin=0,lampOn=false; /* floor lamp starts OFF (zach night scene: fire + tree lights lead); tap the lamp or 玩法→落地灯 to turn it on */
@@ -3407,7 +3501,7 @@ function handleAction(action,obj){
   else if(action==='nut'){nutG.userData.march=1;toast('胡桃夹子踏步前进');}
   else if(action==='carousel'){carHorses.userData.spin=(carHorses.userData.spin||0)+1;toast('旋转木马八音盒转起来了');}
   else if(action==='book'){bookG.userData.flip=1;toast('立体书里藏着一棵小圣诞树');}
-  else if(action==='cat'){toast('小猫在炉前的红垫上睡着了');}
+  else if(action==='pig'){toast('祺小猪在睡觉');}
   else if(action==='rearPhoto'&&giftAlbum&&giftAlbum.backPhoto)showPhoto(-1,rearCaption,true);
   else if(action==='photo')viewGiftPhoto(obj.userData.photoSlot||0);
 }
@@ -4558,7 +4652,10 @@ function animate(){
           d.lid.rotation.x+=(target-d.lid.rotation.x)*Math.min(1,dt*5);
           d.glow.visible=d.open;if(d.open)d.glow.scale.setScalar(1+Math.sin(t*5)*0.25);
         }
-        if(d.baseGlow)d.baseGlow.material.opacity=0.24+Math.sin(t*2.3+gi3*1.7)*0.1+(d.open?0.18:0);
+        if(d.baseGlow){
+          var glowLevel=d.surprise?giftEase(d.surprise.time,0,0.90):(d.open?1:0);
+          d.baseGlow.material.opacity=0.24+Math.sin(t*2.3+gi3*1.7)*0.1+0.18*glowLevel;
+        }
       });
       /* snowman wave + teddy hop */
       if(snowG.userData.wave>0){snowG.userData.wave=Math.max(0,snowG.userData.wave-dt*0.65);armR.rotation.z=-0.9-Math.sin(t*10)*0.55*snowG.userData.wave;}
