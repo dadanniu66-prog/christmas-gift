@@ -5683,14 +5683,27 @@ var chefGame=document.getElementById('pieGame');
     const recordKey='sml-ztq.christmas.bridge.v1',shortest=34,longest=288,hand=27;
     const hold=$('Hold'),prompt=hold.querySelector('span');
     let best=0,count,phase,time,source,pressTime,length,angle,x,drop,offset;
-    let startWidth,target,next,hit,perfect,walkTo,travel;
+    let current,target,next,hit,perfect,walkTo,travel;
     try{best=Math.max(0,Number(localStorage.getItem(recordKey))|0);}catch(e){}
     function generate(){
-      // 按过崖数收窄容错区间。最远端仍要留足过长后跌落的空间。
-      const difficulty=Math.min(count/14,1);
-      const w=Math.round(73-37*difficulty+Math.random()*15);
-      const gap=Math.round(61+Math.random()*(264-w-61));
-      return {gap,w};
+      // 整体难度逐渐提高，但每一关都有宽窄之分。给最远的雪台留出冲过头的距离。
+      const minWidth=Math.round(58-22*Math.min(count/14,1));
+      const choices=[];
+      for(let w=minWidth;w<=minWidth+42;w+=2){
+        if(target&&Math.abs(w-target.w)<18)continue;
+        for(let gap=60;gap+w<=longest-16;gap+=4){
+          if(target&&Math.abs(gap-target.gap)<52)continue;
+          // 宽度和间距可能互相抵消，所以金星所在的落点也要明显移动。
+          if(target&&Math.abs((gap+w/2)-(target.gap+target.w/2))<50)continue;
+          choices.push({gap,w});
+        }
+      }
+      // 尽量不重复两关前的布局，避免在同一组远近、宽窄之间来回切换。
+      const fresh=current&&current.gap
+        ?choices.filter(a=>Math.abs(a.gap-current.gap)>=28||Math.abs(a.w-current.w)>=12)
+        :choices;
+      const pool=fresh.length?fresh:choices;
+      return pool[Math.floor(Math.random()*pool.length)];
     }
     function score(){
       $('Count').textContent=count;$('Best').textContent=best;
@@ -5707,7 +5720,8 @@ var chefGame=document.getElementById('pieGame');
       hit=perfect=false;change('idle');
     }
     function reset(){
-      count=travel=0;startWidth=96;target={gap:150,w:82};
+      count=travel=0;current=null;target=generate();
+      current={w:target.w>=78?56:96};
       stand();score();show('bridge');paint();
     }
     function begin(id){
@@ -5775,7 +5789,7 @@ var chefGame=document.getElementById('pieGame');
         case 'slide':{
           const q=Math.min(1,time/.57);
           offset=edge*q*q*(3-2*q);
-          if(q===1){travel+=edge;startWidth=target.w;target=next;stand();}
+          if(q===1){travel+=edge;current=target;target=next;stand();}
           break;
         }
       }
@@ -5801,7 +5815,7 @@ var chefGame=document.getElementById('pieGame');
         landing(next,depth);ctx.restore();
       }
       ctx.save();ctx.globalAlpha=1-progress;
-      ice(ctx,-startWidth,startWidth,depth);
+      ice(ctx,-current.w,current.w,depth);
       candy(ctx,length,angle);
       ctx.restore();
       if(sliding){
