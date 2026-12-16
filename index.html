@@ -313,10 +313,10 @@ body.cine #cineProg{opacity:.5}
 #pgStory button{pointer-events:auto}
 #pieGame .pg-headline,#pieGame .pg-start{position:absolute;left:0;right:0;display:flex;align-items:center;flex-direction:column}
 #pieGame .pg-headline{top:calc(10% + env(safe-area-inset-top));gap:clamp(6px,1.4vh,16px)}
-#pgByline{display:flex;align-items:center;gap:13px;font:500 clamp(22px,min(4.4vh,6.4vw),49px)/1 "Great Vibes",cursive;color:#ffdb89}
-#pgByline:before,#pgByline:after{content:"";width:clamp(27px,5vw,74px);height:1px;background:linear-gradient(90deg,transparent,#ffd98d)}
-#pgByline:after{transform:rotate(180deg)}
-#pgTitle{margin:0;padding:0 .06em 0 .12em;letter-spacing:.06em;font-size:clamp(28px,min(10.2vh,12vw),104px);line-height:1.2;font-weight:1000;color:#fff1bf;-webkit-text-stroke:.083em #78301f;paint-order:stroke fill;
+.pg-script{display:flex;align-items:center;gap:13px;font:500 clamp(22px,min(4.4vh,6.4vw),49px)/1 "Great Vibes",cursive;color:#ffdb89}
+.pg-script:before,.pg-script:after{content:"";width:clamp(27px,5vw,74px);height:1px;background:linear-gradient(90deg,transparent,#ffd98d)}
+.pg-script:after{transform:rotate(180deg)}
+.pg-title{margin:0;padding:0 .06em 0 .12em;letter-spacing:.06em;font-size:clamp(28px,min(10.2vh,12vw),104px);line-height:1.2;font-weight:1000;color:#fff1bf;-webkit-text-stroke:.083em #78301f;paint-order:stroke fill;
   text-shadow:0 .061em 0 #ffbd54,0 .1em 0 #922b24,0 .13em 0 #421c2b,0 .17em .19em #111b3f}
 #pgGoal{margin:0 12px;padding:.5em 1.35em;background:linear-gradient(90deg,transparent,#0b295fba 16%,#0b295fba 84%,transparent);letter-spacing:.075em;color:#fffce6;font-size:clamp(12px,min(2.4vh,3.7vw),23px)}
 #pieGame .pg-start{top:77%;gap:clamp(10px,2vh,20px)}
@@ -339,13 +339,75 @@ body.cine #cineProg{opacity:.5}
 #pgPad button{padding:0;pointer-events:auto;width:clamp(56px,10vh,78px);height:clamp(56px,10vh,78px);font-weight:800;background:#10234cbe;font-size:19px;border:2px solid #fff6cfab;border-radius:50%;box-shadow:0 4px 0 #06113094,inset 0 3px 6px #acceff50}
 #pgPad svg{stroke-width:4}
 #pgPad button[data-key=jump]{margin-left:auto;width:clamp(70px,11vh,88px);height:clamp(70px,11vh,88px);border:2px solid #ffefb4;background:linear-gradient(#ff795b,#bf223b);flex-direction:column;gap:0;font-size:16px;box-shadow:0 4px 0 #711933,inset 0 2px 5px #ffbe79}
-#pgPauseMenu{display:grid;place-items:center;background:#03132ca8;z-index:6;backdrop-filter:blur(4px)}
-#pgPauseMenu section{box-sizing:border-box;border-radius:30px;background:linear-gradient(#14395b,#0a1b39);text-align:center;border:2px solid #ffd78b;box-shadow:0 12px 70px #050d29;padding:clamp(15px,4vh,38px) 18px;width:min(406px,94vw)}
+#pgPauseMenu,#pgMiss{display:grid;place-items:center;background:#03132ca8;z-index:6;backdrop-filter:blur(4px)}
+#pgPauseMenu section,#pgMiss section{box-sizing:border-box;border-radius:30px;background:linear-gradient(#14395b,#0a1b39);text-align:center;border:2px solid #ffd78b;box-shadow:0 12px 70px #050d29;padding:clamp(15px,4vh,38px) 18px;width:min(406px,94vw)}
 #pgPauseMenu h2{margin:6px 0 0;font-size:clamp(22px,4vh,34px)}
 #pgPauseMenu .pg-tiny{font-size:14px;color:#ffcf78;letter-spacing:2px}
 #pgPauseMenu p{margin:10px 0;color:#d7eaff;font-size:14px;white-space:pre-line;font-weight:500;line-height:1.7}
 #pgResume{margin:2.3vh auto 1.7vh}
 #pgLoading{position:absolute;top:48%;left:0;width:100%;text-align:center}
+/* 两张插画都是可点击的游戏入口。 */
+#pgArcade,.pg-heading{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#pgArcade{position:absolute;inset:var(--safeTop) 0 var(--safeBot);gap:clamp(20px,6vh,68px);text-shadow:0 2px 6px #031932}
+.pg-heading{gap:1.25vh}
+.pg-heading h1{font-size:clamp(34px,min(10vh,10vw),98px)}
+.pg-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:min(2.6vw,36px);width:min(90vw,123vh,1100px)}
+#pieGame .pg-choices button{
+  --rim:clamp(2px,.48vh,5px);padding:0;overflow:hidden;border-radius:clamp(18px,3.6vh,38px);
+  box-shadow:0 5px 0 #743622,0 8px 0 #421d32,0 15px 34px #00132bb3;
+  background:linear-gradient(#fff8c9,#ffba51 68%,#ffeea0) border-box;border:var(--rim) solid transparent}
+.pg-choices canvas{display:block;width:100%;height:auto}
+.pg-caption{position:relative;display:flex;flex-direction:column;text-align:left;padding:.56em 2.45em .64em .88em;gap:.12em;
+  color:#fff2ca;background:linear-gradient(125deg,#b83d31,#842239);text-shadow:0 2px 3px #4d1820;
+  border-top:var(--rim) solid #ffd98d;font-size:clamp(18px,min(3.75vh,3.1vw),35px)}
+#pgBridge .pg-caption{background:linear-gradient(125deg,#127e84,#124270);text-shadow:0 2px 3px #082c4c}
+.pg-caption strong{letter-spacing:.045em;font-weight:900}
+.pg-caption small{font-size:.56em;line-height:1.5;font-weight:500;color:#fffdeb}
+.pg-caption:before,.pg-caption:after{content:"";position:absolute;top:50%;transform:translateY(-50%)}
+.pg-caption:before{right:.72em;width:1.5em;height:1.5em;border-radius:50%;border:2px solid #fff1bf;background:linear-gradient(#fff2ac,#ffac26);box-shadow:0 3px 0 #ad462a,0 5px 9px #37002266}
+.pg-caption:after{right:1.18em;border-block:.33em solid transparent;border-left:.51em solid #863622}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  #pieGame .pg-choices button:hover:not(:active){transform:translateY(-5px)}
+}
+@media(max-aspect-ratio:4/5){
+  #pgArcade{padding-top:5vh;gap:3.7vh}
+  .pg-choices{grid-template-columns:1fr;gap:3vh;width:min(87vw,43vh,480px)}
+  .pg-heading h1{font-size:min(11vw,6.6vh,70px)}
+  .pg-caption{font-size:clamp(18px,min(6.2vw,3.15vh),32px);padding-block:.4em}
+  .pg-caption small{font-size:max(12px,.58em)}
+}
+#pgCrossings{white-space:nowrap;font-variant-numeric:tabular-nums}
+#pgCrossings span{border-left:1px solid #fff5;padding-left:9px}
+#pgCrossings b{color:#ffda77;font-size:1.25em}
+#pgCrossGuide,#pgHold{position:absolute;pointer-events:none;text-align:center;text-shadow:0 2px 4px #001435}
+#pgCrossGuide{top:calc(16% + env(safe-area-inset-top));left:0;right:0}
+#pgCrossGuide h1{font-size:clamp(26px,min(7.8vh,9.5vw),80px)}
+#pgCrossGuide p{color:#fffbe2;font-size:clamp(13px,min(2.4vh,4vw),22px);letter-spacing:.075em;margin:1em 0 0}
+#pgHold{bottom:max(var(--safeBot),8%);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.55em;
+  white-space:nowrap;font-size:clamp(14px,min(2.7vh,4.4vw),23px);padding:.69em 1.36em;border:1px solid #ffdf9366;
+  border-radius:99px;background:#051a40dc;color:var(--cream);box-shadow:0 4px 16px #00122b5e}
+#pgHold svg{color:#ffdb77}
+#pgMiss{position:absolute;inset:0}
+#pgMiss section{width:min(90vw,46vh,450px);padding:clamp(16px,3vh,34px) 10px 10px}
+#pgFailPhoto{width:auto;height:min(37vh,66vw,370px);border:4px solid #ffe2a3;border-radius:16px;box-shadow:0 3px 0 #a34535,0 4px 15px #020a24}
+#pgReason{margin:1.5vh 0 .18em;font-size:clamp(22px,4vh,40px)}
+#pgResult{font-size:clamp(14px,2.2vh,20px);font-weight:500;color:#dcefff;margin:0 0 2.4vh}
+#pgRetry{margin:0 auto 1.2vh}
+@keyframes pgPop{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){#pgMiss section,#pgArcade .pg-choices{animation:pgPop .24s ease-out}}
+@media(max-height:560px){
+  #pgArcade{gap:4vh;padding-top:4vh}
+  #pgArcade .pg-script{display:none}
+  #pgArcade h1{font-size:min(9vh,8vw)}
+  .pg-choices{width:min(90vw,141vh)}
+  .pg-caption{padding-block:.3em;font-size:min(3.5vw,4.8vh)}
+  .pg-caption small{font-size:max(11px,.59em)}
+  #pgCrossGuide{top:18%}#pgCrossGuide p{margin:.6em 0 0}
+  #pgHold{bottom:var(--safeBot);padding:.43em 1em;font-size:13px}
+  #pgMiss section{width:min(94vw,520px);display:flex;align-items:center;justify-content:space-evenly;gap:1em;padding:16px}
+  #pgFailPhoto{height:min(66vh,42vw,265px)}
+  #pgReason{margin:0 0 6px}#pgRetry{margin:14px auto}
+}
 @media (max-width:550px){
  #pieGame .pg-headline{top:calc(14% + env(safe-area-inset-top))}
  #pieGame .pg-top,#pgStatus,#pieGame .pg-options,#pieGame .pg-badge{gap:5px}
@@ -360,7 +422,13 @@ body.cine #cineProg{opacity:.5}
  #pgPauseMenu section{padding-inline:10px}
  #pgPauseMenu p{font-size:clamp(12px,3.5vw,14px)}
 }
-@media(max-width:364px){#pgName{display:none}}
+@media(max-width:364px){
+  #pgName{display:none}
+  #pieGame #pgCrossings{padding:0 6px;gap:3px;font-size:12px}
+  #pgCrossings b{font-size:1.08em}
+  #pgCrossings span{padding-left:4px}
+  #pieGame .pg-options button{width:36px;height:36px}
+}
 @media(max-height:560px){
  #pieGame .pg-headline{top:5%;gap:4px}
  #pgByline{font-size:20px}#pgTitle{font-size:9.5vh}
@@ -375,6 +443,11 @@ body.cine #cineProg{opacity:.5}
  #pgHint{top:calc(var(--safeTop) + 42px);padding:5px 12px}
 }
 @media(max-height:380px){#pgByline{display:none}#pgPauseMenu p{font-size:12px;margin:5px 0}#pgPauseMenu section{padding-block:8px}#pieGame .pg-start{top:72%}#pieGame .pg-headline{top:3%}}
+@media(max-height:560px) and (max-aspect-ratio:4/5){
+  #pgArcade h1{font-size:6.6vh}
+  .pg-choices{width:min(86vw,47vh)}
+  .pg-caption{font-size:clamp(16px,3.5vh,20px)}
+}
 
 </style>
 </head>
@@ -624,23 +697,59 @@ animate(); // ★ Merry Christmas</div>
   <p class="panelNote">播放中想退出：把手指或鼠标移到屏幕顶部中央，点「退出动画」，或按 Esc。播完后播放按钮会变成「重播」。</p>
 </div>
 
-<dialog id="pieGame" aria-label="祺祺的平安夜" tabindex="-1">
+<dialog id="pieGame" aria-label="圣诞游乐场" tabindex="-1">
   <canvas id="pgWorld" aria-label="向右跳过糖霜饼干，收集平安果，抵达姜饼屋"></canvas>
   <div class="pg-top">
+    <div class="pg-badge" id="pgCrossings" hidden aria-live="polite">
+      已过 <b id="pgCount">0</b><span>最佳 <b id="pgBest">0</b></span>
+    </div>
     <div id="pgStatus" hidden>
       <span class="pg-badge"><b id="pgLevel"></b><span id="pgName"></span></span>
       <span class="pg-badge"><canvas id="pgFruit" width="64" height="64" aria-label="平安果"></canvas><span id="pgScore" aria-live="polite"></span></span>
     </div>
     <div class="pg-options">
+      <button id="pgGames" title="选择游戏" aria-label="选择游戏" hidden><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button>
       <button id="pgSound" title="声音" aria-label="声音" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M11 4 5.8 9H2.5v6h3.3l5.2 5z" fill="currentColor"/><path class="waves" d="M15 8q4 4 0 8M18 4q8 8 0 16"/><path class="muted" d="m16 9 6 6m-6 0 6-6"/></svg></button>
       <button id="pgPause" aria-label="暂停" title="暂停" hidden><svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12" stroke-width="4.5"/></svg></button>
       <button id="pgExit" aria-label="退出游戏" title="退出游戏"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" stroke-width="2.8"/></svg></button>
     </div>
   </div>
+  <section id="pgArcade" hidden>
+    <div class="pg-heading">
+      <span class="pg-script" lang="en">Merry Christmas</span>
+      <h1 class="pg-title">圣诞游乐场</h1>
+    </div>
+    <div class="pg-choices">
+      <button id="pgChef">
+        <canvas width="900" height="450" aria-hidden="true"></canvas>
+        <span class="pg-caption"><strong>祺祺的平安夜</strong><small>跳过饼干，收集平安果</small></span>
+      </button>
+      <button id="pgBridge">
+        <canvas width="900" height="450" aria-hidden="true"></canvas>
+        <span class="pg-caption"><strong>祺小猪过雪崖</strong><small>按住伸长糖杖，松手搭桥</small></span>
+      </button>
+    </div>
+  </section>
+  <section id="pgCrossGuide" hidden>
+    <h1 class="pg-title">祺小猪过雪崖</h1>
+    <p>让杖尖落在对岸，瞄准金星更稳</p>
+  </section>
+  <div id="pgHold" hidden><svg viewBox="0 0 24 24"><path d="M9 12V5a2 2 0 0 1 4 0v6-1a1.8 1.8 0 0 1 3.6 0v2-1a1.8 1.8 0 0 1 3.6 0v5a6 6 0 0 1-6 6H12c-2.2 0-3.7-1.2-5-3l-4-6a1.9 1.9 0 0 1 3-2L9 14z"/></svg><span></span></div>
+  <div id="pgMiss" hidden>
+    <section aria-labelledby="pgReason">
+      <img id="pgFailPhoto" alt="小厨师举起红色叉号牌" draggable="false">
+      <div>
+        <h2 id="pgReason" aria-live="assertive"></h2>
+        <p id="pgResult"></p>
+        <button class="pg-main" id="pgRetry">再来一次</button>
+        <button class="pg-sub" id="pgChoose">选择游戏</button>
+      </div>
+    </section>
+  </div>
   <section id="pgStory" hidden>
     <div class="pg-headline">
-      <span id="pgByline"></span>
-      <h1 id="pgTitle"></h1>
+      <span id="pgByline" class="pg-script"></span>
+      <h1 id="pgTitle" class="pg-title"></h1>
       <p id="pgGoal"></p>
     </div>
     <div class="pg-start">
@@ -661,7 +770,7 @@ animate(); // ★ Merry Christmas</div>
       <h2>休息一下</h2>
       <p id="pgGuide"></p>
       <button id="pgResume" class="pg-main">继续闯关</button>
-      <div><button id="pgReset" class="pg-sub">本关重来</button><button id="pgHome" class="pg-sub">选择关卡</button></div>
+      <div><button id="pgReset" class="pg-sub">本关重来</button><button id="pgHome" class="pg-sub">选择关卡</button><button id="pgPick" class="pg-sub">选择游戏</button></div>
     </section>
   </div>
   <p id="pgLoading" role="status">小厨师正在戴帽子…</p>
@@ -4968,7 +5077,7 @@ dlBtn.disabled=true; // 相册下载完成后才允许导出，防止丢失照�
 var exportHelp=document.getElementById('exportHelp');
 var localPage=location.protocol==='file:';
 if(localPage)exportHelp.textContent=window.showDirectoryPicker?
-  '导出时请选择「圣诞礼物」项目文件夹（含 index.html 和 assets）。只读取网页和四个素材文件。':
+  '导出时请选择「圣诞礼物」项目文件夹（含 index.html 和 assets）。只读取网页和六个素材文件。':
   '本地导出请用电脑版 Chrome 或 Edge 打开这个网页。';
 function exportBase64(buf){
   var bin='',bytes=new Uint8Array(buf);
@@ -4998,13 +5107,17 @@ async function buildStandaloneGiftPage(){
   html=html.replace(marker,function(){return '<script id="giftAlbum" type="application/json">'+json+'</'+'script>';});
   var tag='<!-- gift:'+'engine -->';
   if(html.includes(tag)){
-    var parts=await Promise.all(['three.js','cabin.glb','music.mp3','great-vibes.woff2'].map(async function(name){
+    var gameArt=['snow-pig.webp','chef-fail.webp'];
+    var parts=await Promise.all(['three.js','cabin.glb','music.mp3','great-vibes.woff2'].concat(gameArt).map(async function(name){
       var file=await read(name);
       return name==='three.js'?file.text():exportBase64(await file.arrayBuffer());
     }));
     html=html.replace(tag,function(){return '<script>window.CABIN_GLB_DATA="'+parts[1]+'";</'+'script>\n<script>'+parts[0]+'</'+'script>';});
     html=html.replace('src="assets/music.mp3"','src="data:audio/mpeg;base64,'+parts[2]+'"');
     html=html.replace('url("assets/great-vibes.woff2")','url("data:font/woff2;base64,'+parts[3]+'")');
+    gameArt.forEach(function(name,i){
+      html=html.replace('assets/'+name,'data:image/webp;base64,'+parts[4+i]);
+    });
   }
   return new Blob([html],{type:'text/html;charset=utf-8'});
 }
@@ -5027,7 +5140,8 @@ dlBtn.addEventListener('click',async function(){
   }finally{dlBtn.disabled=false;dlBtn.textContent=label;}
 });
 
-/* 祺祺的平安夜 · 横版小游戏，独立于 Three.js 场景。
+/* 圣诞游乐场 · 两个游戏共用画布、声音、菜单和暂停逻辑。
+   祺祺的平安夜 · 横版小游戏，独立于 Three.js 场景。
    玩法参考 github.com/stonedhawk/pixel-platformer 和 github.com/defold/sample-3d-platformer。
    关卡、图案和逻辑均为本页制作。画面按屏幕缩放，碰撞始终使用同一套坐标。 */
 var chefGame=document.getElementById('pieGame');
@@ -5058,12 +5172,14 @@ var chefGame=document.getElementById('pieGame');
       best=levels.map((l,i)=>clamp(data.best[i]|0,0,l.path.length-1));
     }
   }catch(e){}
-  let mode='home',level=Math.min(2,cleared),fruit=0,p,tiles=[],mobs=[],bits=[];
+  let mode='arcade',level=Math.min(2,cleared),fruit=0,p,tiles=[],mobs=[],bits=[];
   let width,height,unit,W,H,baseY,pixel,cam=0,up=0,worldWidth=0,t=0,playTime=0,last=0,carry=0,raf=0;
   let assets=null,loading=null,hintTime=0,ready=false,keys=new Set(),fingers=new Map(),buffer=0;
   const padButtons=Array.from($('Pad').querySelectorAll('button'));
   const primary=$('Start'),status=$('Status'),tip=$('Hint');
+  const chefLabel=screen.getAttribute('aria-label');
   const sprites={chef:[[0,0,625,625],[627,0,627,625],[0,629,625,625],[627,626,627,571]],
+    pig:[[60,31,532,584],[677,40,511,579],[40,638,522,603],[610,631,637,578]],
     treats:[[133,130,376,423],[604,55,604,551],[53,696,532,497],[600,699,609,498]]};
   function loadArt(){
     if(loading)return loading;
@@ -5071,9 +5187,13 @@ var chefGame=document.getElementById('pieGame');
       if(!document.getElementById('chefArt'))await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
       const data=JSON.parse(document.getElementById('chefArt').textContent);
       const images={};
+      data.pig='assets/snow-pig.webp';
+      $('FailPhoto').onerror=()=>{$('FailPhoto').hidden=true;};
+      $('FailPhoto').src='assets/chef-fail.webp';
       await Promise.all(Object.keys(data).map(key=>new Promise((resolve,reject)=>{
-        const img=new Image();img.onload=()=>{images[key]=img;resolve();};img.onerror=reject;
-        img.src='data:image/webp;base64,'+data[key];
+        const img=new Image();img.onload=()=>{images[key]=img;resolve();};
+        img.onerror=key==='pig'?resolve:reject;
+        img.src=key==='pig'?data[key]:'data:image/webp;base64,'+data[key];
       })));
       assets=images;
     })();
@@ -5113,16 +5233,32 @@ var chefGame=document.getElementById('pieGame');
     padButtons.forEach(b=>b.classList.remove('pressed'));
   }
   function show(next){
+    bridge.cancel();
     mode=next;clearInput();carry=0;restartLoop();
-    const running=mode==='run',paused=mode==='pause',menu=mode==='home';
-    $('Story').hidden=running||paused;
+    const arcade=mode==='arcade',running=mode==='run',menu=mode==='home';
+    const paused=mode==='pause'||mode==='bridgePause',crossing=mode==='bridge';
+    const snow=crossing||mode==='bridgePause'||mode==='miss';
+    game.setAttribute('aria-label',arcade?'圣诞游乐场':snow?'祺小猪过雪崖':'祺祺的平安夜');
+    screen.setAttribute('aria-label',snow?'按住伸长糖杖，松手搭桥，让杖尖落在对岸':arcade?'圣诞小镇':chefLabel);
+    $('Arcade').hidden=!arcade||!ready;
+    $('Story').hidden=arcade||running||paused||snow;
+    $('Games').hidden=arcade||running;
+    $('Crossings').hidden=!crossing;
+    $('Miss').hidden=mode!=='miss';
+    $('Hold').hidden=$('CrossGuide').hidden=true;
+    if(crossing)bridge.guide();
+    $('Pause').hidden=!running&&!crossing;
     $('PauseMenu').hidden=!paused;
-    status.hidden=$('Pad').hidden=$('Pause').hidden=!running;
+    status.hidden=$('Pad').hidden=!running;
+    game.querySelector('.pg-top').inert=paused||mode==='miss';
     $('Levels').hidden=!menu;$('Return').hidden=mode!=='end';
     message('',0);
     if(paused){
-      $('PausedTitle').textContent='第 '+(level+1)+' 关 · '+levels[level].name;
-      $('Guide').textContent='每关摘 5 颗平安果，就能进入右边的姜饼屋。\n'+
+      $('Home').hidden=snow;
+      $('Reset').textContent=snow?'重新开始':'本关重来';
+      $('PausedTitle').textContent=snow?'祺小猪过雪崖':'第 '+(level+1)+' 关 · '+levels[level].name;
+      $('Guide').textContent=snow?'按住屏幕或空格键伸长糖杖，松手搭桥。\n杖尖要落在对岸，太长或太短都会掉下去。':
+        '每关摘 5 颗平安果，就能进入右边的姜饼屋。\n'+
         (touch?'左手控制方向，右手点跳跃。':'← → 或 A D 移动，空格或 ↑ 跳跃。')+'\n空中再跳一次可以跳得更远。掉下去也不会丢苹果。';
       $('Resume').focus({preventScroll:true});
     }else if(menu){
@@ -5149,7 +5285,8 @@ var chefGame=document.getElementById('pieGame');
       $('Goal').textContent='摘到 '+fruit+' 颗平安果  ·  本关最佳 '+best[level]+' 颗';
       primary.textContent='下一关 · '+levels[level+1].name;
     }
-    if(!paused)game.focus({preventScroll:true});
+    if(mode==='miss')$('Retry').focus({preventScroll:true});
+    else if(!paused)game.focus({preventScroll:true});
   }
   function start(n){
     level=n;fruit=0;playTime=cam=up=0;mobs=[];bits=[];
@@ -5175,7 +5312,10 @@ var chefGame=document.getElementById('pieGame');
     else if(mode==='end')start(0);
     else if(mode==='next')start(level+1);
   }
-  function pause(){if(mode==='run')show('pause');else if(mode==='pause')show('run');}
+  function pause(){
+    if(mode==='run')show('pause');else if(mode==='pause')show('run');
+    else if(mode==='bridge')show('bridgePause');else if(mode==='bridgePause')show('bridge');
+  }
   function pop(x,y,color,count=9){
     if(reduced)return;
     for(let i=0;i<count;i++){
@@ -5255,6 +5395,7 @@ var chefGame=document.getElementById('pieGame');
 
   // 世界坐标向上为正，绘制时将 y 取反。所有角色帧保留原图比例。
   function sprite(sheet,frame,x,y,h,flip=false,c=ctx){
+    if(sheet==='pig'&&!assets.pig)return sprite('treats',3,x,y,h,flip,c);
     const img=assets[sheet],r=sprites[sheet][frame],k=img.naturalWidth/1254,w=h*r[2]/r[3];
     c.save();c.translate(x,y);if(flip)c.scale(-1,1);
     c.drawImage(img,r[0]*k,r[1]*k,r[2]*k,r[3]*k,-w/2,-h,w,h);c.restore();
@@ -5282,12 +5423,13 @@ var chefGame=document.getElementById('pieGame');
     ctx.quadraticCurveTo(x,y,x+r*.74,y);ctx.quadraticCurveTo(x,y,x,y+r);
     ctx.quadraticCurveTo(x,y,x-r*.74,y);ctx.quadraticCurveTo(x,y,x,y-r);ctx.fill();
   }
-  function sky(menu){
+  function sky(menu,offset){
     const panoramic=width/height>2;
     const h=panoramic?width*.5:height,w=h*2;
-    const progress=menu ? 0.66:cam/Math.max(1,worldWidth-W);
+    const progress=offset!==undefined?offset:menu ? 0.66:cam/Math.max(1,worldWidth-W);
     ctx.drawImage(assets.town,(width-w)*(.17+.72*progress),(height-h)*.47,w,h);
-    ctx.fillStyle=menu?fade(0,height,'#0015414f','#03174112','#00174419','#0f18388c')
+    ctx.fillStyle=offset!==undefined?fade(0,height,'#00133918','#041d5410','#08265738','#001431de'):
+      menu?fade(0,height,'#0015414f','#03174112','#00174419','#0f18388c')
       :fade(0,height,['#12315711','#0a606742','#4e145a5c'][level],'#07153925','#0519438f');
     ctx.fillRect(0,0,width,height);
     for(let i=0;i<Math.min(145,40+width*.08);i++){
@@ -5451,20 +5593,260 @@ var chefGame=document.getElementById('pieGame');
     }
     ctx.restore();
   }
+  // 雪台的白色顶面就是有效落点，星星正下方的金色小块是中心。
+  function ice(c,x,w,depth){
+    c.save();c.translate(x,0);
+    c.beginPath();c.rect(0,0,w,depth);c.clip();
+    c.fillStyle=fade(0,depth,'#82f3ff','#257ac5','#163681','#071943');c.fillRect(0,0,w,depth);
+    const face=(color,...points)=>{
+      c.fillStyle=color;c.beginPath();
+      for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+      c.fill();
+    };
+    face('#09286292',w*.61,0,w,0,w,depth,w*.75,depth*.73,w*.48,depth*.35);
+    face('#93edff50',0,0,w*.4,0,w*.14,depth*.6,0,depth*.83);
+    face('#c9fdff47',w*.19,0,w*.48,0,w*.15,depth*.45);
+    face('#2dceff30',w,depth*.13,w,depth*.55,w*.36,depth*.9);
+    face('#112a6d66',0,depth*.53,w*.48,depth*.35,w*.21,depth*.96,0,depth);
+    c.fillStyle='#94edff66';c.fillRect(0,0,2,depth);c.fillRect(w-2,0,2,depth);
+    const n=Math.ceil(w/12),step=w/n;
+    for(let i=0;i<n;i++){
+      const u=i*step,d=15+14*(.5+.5*Math.cos(i*4.6+w));
+      face('#116eafb0',u,8,u+step,8,u+step*.4,d+4);
+      face('#92edff',u,6,u+step,6,u+step*.4,d);
+      face('#e2ffff',u,6,u+step*.5,6,u+step*.4,d);
+    }
+    c.fillStyle=fade(0,12,'#fff','#e7fcff','#82c6fa');c.fillRect(0,0,w,11);
+    c.fillStyle='#fff';c.fillRect(0,0,w,4);
+    c.restore();
+  }
+  function goldStar(c,x,y,r){
+    c.save();c.translate(x,y);
+    c.beginPath();
+    for(let i=0;i<10;i++){
+      const a=i*Math.PI/5,l=i%2?r*.54:r;
+      c.lineTo(l*Math.sin(a),-l*Math.cos(a));
+    }
+    c.lineJoin='round';c.lineWidth=r*.25;c.strokeStyle='#ab501a';c.stroke();
+    c.fillStyle=fade(-r,r,'#fffddd','#ffdf33','#ff9012');c.fill();
+    c.lineWidth=r*.11;c.strokeStyle='#fff9b0';c.stroke();c.restore();
+  }
+  // 局部原点始终固定在崖边。旋转前后的杆长和判定使用同一个值。
+  function candy(c,len,angle){
+    c.save();c.rotate(angle-Math.PI/2);
+    c.fillStyle='#791f37';c.fillRect(0,-5,len,10);
+    c.fillStyle='#fff3d1';c.fillRect(0,-4,len,8);
+    c.save();c.beginPath();c.rect(0,-4,len,8);c.clip();
+    c.fillStyle='#e8293c';
+    for(let i=-8;i<len;i+=16){
+      c.beginPath();c.moveTo(i,-4);c.lineTo(i+8,-4);c.lineTo(i+13,4);c.lineTo(i+5,4);c.fill();
+    }
+    c.restore();c.fillStyle='#ffe8da99';c.fillRect(0,-3,len,1.6);
+    c.fillStyle='#b71b3659';c.fillRect(0,2,len,2);
+    c.fillStyle='#ffbc32';c.fillRect(len-4,-5,4,10);
+    c.fillStyle='#fff1b3';c.fillRect(len-3,-4,2,6);
+    c.beginPath();c.arc(0,0,5.5,0,Math.PI*2);c.fillStyle='#ffe379';c.fill();
+    c.restore();
+  }
+  function drawPosters(){
+    // 使用游戏里的原画绘制静态封面，选择页只需逐帧更新背景。
+    for(const snow of [false,true]){
+      const c=$(snow?'Bridge':'Chef').querySelector('canvas').getContext('2d');
+      c.setTransform(2,0,0,2,0,0);
+      c.drawImage(assets.town,snow?-80:-310,-20,760,380);
+      c.fillStyle=snow?fade(0,225,'#007ea932','#21e6ff13') :fade(0,225,'#72335d5c','#ff745271');
+      c.fillRect(0,0,450,225);
+      if(snow){
+        c.save();c.translate(0,184);
+        ice(c,-12,156,115);ice(c,332,105,115);
+        c.translate(144,0);candy(c,244,Math.PI/2);c.restore();
+        goldStar(c,383,133,22);
+        sprite('pig',1,181,182,166,false,c);
+      }else{
+        c.fillStyle='#9f4d29';c.fillRect(0,193,450,32);
+        c.fillStyle='#fff7de';c.fillRect(0,186,450,14);
+        for(let i=10;i<460;i+=23){
+          c.beginPath();c.arc(i,197,12,0,Math.PI*2);c.fill();
+        }
+        sprite('treats',1,333,193,146,false,c);
+        sprite('treats',0,220,73,46,false,c);
+        sprite('chef',1,119,189,176,false,c);
+      }
+      for(const [x,y,r] of [[42,62,7],[274,37,6],[239,118,4],[414,46,5]]){
+        c.fillStyle='#fffdc1';
+        c.beginPath();c.ellipse(x,y,1.7,r,0,0,2*Math.PI);c.ellipse(x,y,r,1.7,0,0,2*Math.PI);c.fill();
+      }
+    }
+  }
+
+  const bridge=(()=>{
+    const recordKey='sml-ztq.christmas.bridge.v1',shortest=34,longest=288,hand=27;
+    const hold=$('Hold'),prompt=hold.querySelector('span');
+    let best=0,count,phase,time,source,pressTime,length,angle,x,drop,offset;
+    let startWidth,target,next,hit,perfect,walkTo,travel;
+    try{best=Math.max(0,Number(localStorage.getItem(recordKey))|0);}catch(e){}
+    function generate(){
+      // 按过崖数收窄容错区间。最远端仍要留足过长后跌落的空间。
+      const difficulty=Math.min(count/14,1);
+      const w=Math.round(73-37*difficulty+Math.random()*15);
+      const gap=Math.round(61+Math.random()*(264-w-61));
+      return {gap,w};
+    }
+    function score(){
+      $('Count').textContent=count;$('Best').textContent=best;
+    }
+    function guide(){
+      const idle=phase==='idle';
+      $('CrossGuide').hidden=!idle||count!==0;
+      hold.hidden=!idle&&phase!=='hold';
+      prompt.textContent=idle?(touch?'按住屏幕伸长糖杖，松手搭桥':'按住鼠标或空格伸长糖杖，松开搭桥'):'松手放下糖杖';
+    }
+    function change(value){phase=value;time=0;guide();}
+    function stand(){
+      x=-hand;drop=angle=offset=0;length=shortest;source=null;
+      hit=perfect=false;change('idle');
+    }
+    function reset(){
+      count=travel=0;startWidth=96;target={gap:150,w:82};
+      stand();score();show('bridge');paint();
+    }
+    function begin(id){
+      if(mode!=='bridge'||phase!=='idle')return false;
+      source=id;pressTime=performance.now();change('hold');restartLoop();
+      return true;
+    }
+    function measure(){
+      // 使用真实按压时间，避免低帧率下杆子变慢，松手时也重算最后一帧。
+      const speed=186+Math.min(114,count*8);
+      return Math.min(longest,shortest+(performance.now()-pressTime)*.001*speed);
+    }
+    function release(id){
+      if(phase!=='hold'||source!==id)return;
+      length=measure();source=null;change('lower');
+    }
+    function cancel(id){
+      if(phase==='hold'&&(id===undefined||source===id))stand();
+    }
+    function land(){
+      angle=Math.PI/2;
+      const edge=target.gap+target.w;
+      hit=length>=target.gap&&length<=edge;
+      perfect=hit&&Math.abs(length-target.gap-target.w/2)<=9;
+      walkTo=hit?edge-hand:length;
+      cue(hit?(perfect?[784,988,1319]:[659,880]):[294],.029);
+      change('walk');
+    }
+    function arrive(){
+      if(!hit){change('fall');cue([392,294,196],.036);return;}
+      count++;
+      if(count>best){
+        best=count;
+        try{localStorage.setItem(recordKey,String(best));}catch(e){}
+      }
+      score();next=generate();change('slide');
+    }
+    function miss(){
+      $('Reason').textContent=length<target.gap?'糖杖太短啦！':'糖杖太长啦！';
+      $('Result').textContent='跨过 '+count+' 道雪崖　·　最佳 '+best+' 道';
+      show('miss');
+    }
+    function step(dt){
+      time+=dt;
+      const edge=target.gap+target.w;
+      switch(phase){
+        case 'hold':length=measure();break;
+        case 'lower':
+          angle=Math.PI/2*Math.pow(Math.min(1,time/.34),2);
+          if(time>=.34)land();
+          break;
+        case 'walk':
+          x=Math.min(walkTo,x+dt*255);
+          if(x>=walkTo)arrive();
+          break;
+        case 'fall':
+          drop=1150*time*time;
+          // 够不到时向缝隙中间滑落，伸过头时从远端冲出去。
+          if(length<target.gap){
+            x=length+(target.gap/2-length)*Math.min(1,time*2.8);
+            angle=Math.PI/2+Math.min(1.48,6*time*time);
+          }else x=length+time*58;
+          if(time>=.65)miss();
+          break;
+        case 'slide':{
+          const q=Math.min(1,time/.57);
+          offset=edge*q*q*(3-2*q);
+          if(q===1){travel+=edge;startWidth=target.w;target=next;stand();}
+          break;
+        }
+      }
+    }
+    function landing(a,depth){
+      ice(ctx,a.gap,a.w,depth);
+      const center=a.gap+a.w*.5,sy=-22+Math.sin(t*3)*2;
+      rounded(center-9,0,18,7,2,'#f59421');rounded(center-9,0,18,3,1,'#ffdf62');
+      glow(center,sy,27,'#ffc423c9');goldStar(ctx,center,sy,10);
+      sparkle(center+11,sy-7,3);
+    }
+    function draw(){
+      const scale=Math.min(width/420,height/450),floor=height*.71;
+      const depth=(height-floor)/scale+4;
+      sky(true,.5+.46*Math.sin(.8+(travel+offset)*.0015));
+      const edge=target.gap+target.w,progress=offset/edge;
+      const sliding=phase==='slide',walking=phase==='walk',falling=phase==='fall';
+      ctx.save();ctx.translate(width/2-(106+offset)*scale,floor);ctx.scale(scale,scale);
+      if(hit)ice(ctx,target.gap,target.w,depth);
+      else landing(target,depth);
+      if(sliding){
+        ctx.save();ctx.translate(edge,(1-progress)*depth);
+        landing(next,depth);ctx.restore();
+      }
+      ctx.save();ctx.globalAlpha=1-progress;
+      ice(ctx,-startWidth,startWidth,depth);
+      candy(ctx,length,angle);
+      ctx.restore();
+      if(sliding){
+        ctx.save();ctx.globalAlpha=progress;ctx.translate(edge,0);
+        candy(ctx,shortest,0);ctx.restore();
+      }
+      if(perfect){
+        const center=target.gap+target.w/2;
+        ctx.save();ctx.globalAlpha=1-progress;
+        glow(center,-45,42,'#ffbd4866');
+        ctx.fillStyle='#fff3a2';ctx.font='900 16px "Microsoft YaHei",sans-serif';ctx.textAlign='center';
+        ctx.lineWidth=3;ctx.strokeStyle='#763518';ctx.strokeText('正中金星！',center,-90);
+        ctx.fillText('正中金星！',center,-90);
+        for(let i=0;i<8;i++)sparkle(center+Math.cos(i*4+t)*27,-38+Math.sin(i*4+t)*30,4);
+        ctx.restore();
+      }
+      const feet=walking?-4-Math.abs(Math.sin(time*27))*3:drop;
+      if(!falling)oval(x,feet,17,2.5,'#051a4d55');
+      ctx.save();ctx.translate(x,feet);
+      if(falling)ctx.rotate(time*.85);
+      sprite('pig',falling?3:walking?1+Math.floor(time*8)%2:0,0,0,66);
+      ctx.restore();ctx.restore();
+    }
+    return {reset,begin,release,cancel,step,draw,guide,get moving(){return phase!=='idle';}};
+  })();
+
   function paint(){
     ctx.setTransform(pixel,0,0,pixel,0,0);
-    if(mode==='run'||mode==='pause')world();else story();
+    if(mode==='arcade'){sky(true);fairyLights();}
+    else if(mode==='bridge'||mode==='bridgePause'||mode==='miss')bridge.draw();
+    else if(mode==='run'||mode==='pause')world();
+    else story();
   }
   function tick(now){
     if(!game.open||!ready)return;
     const dt=last?Math.min(.065,(now-last)/1000):0;last=now;
     if(!reduced)t+=dt;
-    if(mode==='run'){
+    if(mode==='bridge')bridge.step(dt);
+    else if(mode==='run'){
       carry+=dt;
       while(carry>=1/120&&mode==='run'){carry-=1/120;step(1/120);}
     }
     paint();
-    if(mode==='run'||(mode!=='pause'&&!reduced))raf=requestAnimationFrame(tick);
+    const frozen=mode==='pause'||mode==='bridgePause'||mode==='miss';
+    if(mode==='run'||(mode==='bridge'&&bridge.moving)||(!frozen&&!reduced))raf=requestAnimationFrame(tick);
     else raf=0;
   }
   function restartLoop(){
@@ -5476,7 +5858,7 @@ var chefGame=document.getElementById('pieGame');
   }
   function leave(){
     if(!game.open)return;
-    ready=false;clearInput();cancelAnimationFrame(raf);raf=0;
+    ready=false;bridge.cancel();clearInput();cancelAnimationFrame(raf);raf=0;
     if(game.close)game.close();else game.removeAttribute('open');
     screen.width=screen.height=1;
     toastEl.classList.remove('show');wakeUI();
@@ -5484,8 +5866,8 @@ var chefGame=document.getElementById('pieGame');
   document.getElementById('btnGame').addEventListener('click',async()=>{
     if(game.open)return;
     closeMusicPanel();closePlayPanel();closeCinePanel();toggleGesturePanel(false);
-    $('Story').hidden=$('PauseMenu').hidden=$('Pad').hidden=status.hidden=$('Pause').hidden=true;
-    message('',0);soundIcon();$('Loading').hidden=false;$('Loading').textContent='小厨师正在戴帽子…';
+    show('arcade');
+    soundIcon();$('Loading').hidden=false;$('Loading').textContent='正在布置圣诞游乐场…';
     if(game.showModal)game.showModal();else game.setAttribute('open','');
     try{await loadArt();}
     catch(e){
@@ -5495,18 +5877,34 @@ var chefGame=document.getElementById('pieGame');
     const counter=$('Fruit').getContext('2d');
     counter.clearRect(0,0,64,64);sprite('treats',0,32,64,64,false,counter);
     $('Loading').hidden=true;ready=true;size();level=Math.min(cleared,2);
-    show('home');paint();
+    drawPosters();show('arcade');paint();
   });
   $('Sound').onclick=()=>{
     if(uploadedPlaying)document.getElementById('upPlayBtn').click();else toggleMusic();
     soundIcon();game.focus({preventScroll:true});
   };
   primary.onclick=action;
+  $('Chef').onclick=()=>show('home');
+  $('Bridge').onclick=$('Retry').onclick=bridge.reset;
+  $('Games').onclick=$('Pick').onclick=$('Choose').onclick=()=>show('arcade');
   $('Exit').onclick=$('Return').onclick=leave;
   $('Pause').onclick=$('Resume').onclick=pause;
-  $('Reset').onclick=()=>start(level);
+  $('Reset').onclick=()=>mode==='bridgePause'?bridge.reset():start(level);
   $('Home').onclick=()=>show('home');
-  game.addEventListener('cancel',e=>{e.preventDefault();if(mode==='run')pause();else leave();});
+  function escape(){
+    if(mode==='run'||mode==='pause'||mode==='bridge'||mode==='bridgePause')pause();
+    else if(mode==='arcade')leave();
+    else show('arcade');
+  }
+  game.addEventListener('cancel',e=>{e.preventDefault();escape();});
+  screen.addEventListener('pointerdown',e=>{
+    if(e.isPrimary&&e.button===0&&bridge.begin(e.pointerId)){
+      e.preventDefault();screen.setPointerCapture(e.pointerId);game.focus({preventScroll:true});
+    }
+  });
+  screen.addEventListener('pointerup',e=>bridge.release(e.pointerId));
+  for(const name of ['pointercancel','lostpointercapture'])screen.addEventListener(name,e=>bridge.cancel(e.pointerId));
+  screen.addEventListener('contextmenu',e=>e.preventDefault());
   for(const b of padButtons){
     const k=b.dataset.key;
     b.addEventListener('pointerdown',e=>{
@@ -5527,12 +5925,24 @@ var chefGame=document.getElementById('pieGame');
     if(e.code==='Escape'||e.code==='KeyP'){
       e.preventDefault();e.stopImmediatePropagation();
       if(!down||e.repeat)return;
-      if(ready&&(mode==='run'||mode==='pause'))pause();
-      else if(e.code==='Escape')leave();
+      if(e.code==='Escape')escape();
+      else if(ready)pause();
       return;
     }
     if(!ready)return;
     if(e.target.closest&&e.target.closest('button')&&(e.code==='Enter'||e.code==='Space')&&down)return;
+    if(mode==='arcade'||mode==='miss')return;
+    if(mode==='bridge'){
+      if(e.code==='Space'){
+        e.preventDefault();e.stopImmediatePropagation();
+        if(!down)bridge.release('space');else if(!e.repeat)bridge.begin('space');
+      }
+      return;
+    }
+    if(mode==='bridgePause'){
+      if(down&&!e.repeat&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();pause();}
+      return;
+    }
     if(mode!=='run'){
       if(down&&!e.repeat&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();action();}
       return;
@@ -5549,7 +5959,7 @@ var chefGame=document.getElementById('pieGame');
   window.addEventListener('keydown',keyboard,true);
   window.addEventListener('keyup',keyboard,true);
   window.addEventListener('resize',()=>{if(game.open&&ready){size();paint();}});
-  function autoPause(){if(game.open&&ready&&mode==='run')pause();}
+  function autoPause(){if(game.open&&ready&&(mode==='run'||mode==='bridge'))pause();}
   window.addEventListener('blur',autoPause);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)autoPause();});
 })(chefGame);
