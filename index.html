@@ -233,17 +233,8 @@ body.cine #cineProg{opacity:.5}
 #bootVeil [hidden]{display:none!important}
 #bootVeil p.notice{letter-spacing:.08em;text-indent:0;font-size:16px;color:#ffe8bc}
 #bootVeil button{border:1px solid #eaca8555;background:#fff1;color:#f6e7cc;border-radius:24px;min-height:44px;padding:8px 18px;margin:4px;font-size:14px}
-#bootVeil .gold{color:#ffe5ab;border-color:#f4c771;background:#eab45d18}
 #bootHelp{color:#c3bbc1;max-width:21em;line-height:1.7;font-size:14px}
 #bootTip{margin-bottom:16px}
-#bootVeil.album{background:radial-gradient(ellipse at 50% 26%,#283350,#0a1328 65%,#060b19);display:block}
-#bootVeil.album>:not(#liteGift){display:none}
-#liteGift{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100%;gap:12px;color:#ffe6b8}
-#liteGift .heading{font:clamp(30px,9vw,46px)/1.2 "Great Vibes",cursive;text-shadow:0 0 22px #ffde984d}
-#liteGift img{max-width:84vw;max-height:51vh;max-height:51dvh;border:6px solid #ffefd6;outline:1px solid #98703c;box-shadow:0 10px 26px #02050a88}
-#liteCount{display:inline-block;min-width:64px;font-size:14px}
-#liteGift small{letter-spacing:.12em}
-#liteGift .secondary{background:none;border:0;color:#d1c2ac;text-decoration:underline;text-underline-offset:4px}
 @keyframes bootPulse{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){#bootVeil .bStar{animation:none}}
 /* 只有进入小屋时才显示。粒子树开场不等模型。 */
@@ -395,36 +386,26 @@ body.cine #cineProg{opacity:.5}
   <div id="bootHelp" hidden>
     <div id="bootTip"></div>
     <button id="retryGift">重新加载</button>
-    <button id="lightAlbum" class="gold" hidden>点亮相册</button>
-  </div>
-  <div id="liteGift" hidden>
-    <div class="heading">Merry Christmas</div>
-    <img id="litePhoto" alt="圣诞相册">
-    <div><button id="litePrev" aria-label="上一张">‹</button>
-      <span id="liteCount" aria-live="polite"></span>
-      <button id="liteNext" aria-label="下一张">›</button></div>
-    <div id="liteWish"></div><small id="liteNames"></small>
-    <div><button id="liteSound">播放音乐</button><button id="liteReload" class="secondary">重试 3D 版</button></div>
   </div>
 </div>
 <!-- gift:engine -->
 <script>
-/* 先挂上启动提示，再加载 3D 引擎。弱网或 WebGL 不可用时仍能打开普通相册。 */
+/* 先挂上启动提示，再加载 3D 引擎。 */
 window.giftBoot=(function(){
   var el=function(id){return document.getElementById(id);};
-  var veil=el('bootVeil'),status=el('bootStatus'),start,started=false,album;
+  var veil=el('bootVeil'),status=el('bootStatus'),start,started=false;
   var timer=setTimeout(function(){
     help('星光还在路上','如果一直没有变化，请换个网络再试，或用手机自带浏览器打开。');
   },8000);
   function help(title,message){
-    if(window.__veilGone||api.lite)return;
+    if(window.__veilGone)return;
     clearTimeout(timer);
     status.textContent=title;status.className='notice';
     el('bootTip').textContent=message;
     el('bootHelp').hidden=false;
   }
   function launch(){
-    if(started||api.lite||!start||!window.THREE)return;
+    if(started||!start||!window.THREE)return;
     started=true;
     try{start();}
     catch(err){
@@ -434,7 +415,7 @@ window.giftBoot=(function(){
     }
   }
   function graphicsError(){
-    help('浏览器未能显示 3D 画面','请在支持 WebGL 2 的浏览器中打开，或直接点亮相册。');
+    help('浏览器未能显示 3D 画面','请在支持 WebGL 2 的浏览器中打开。');
   }
   function loadEngine(retry){
     var s=document.createElement('script');
@@ -442,51 +423,23 @@ window.giftBoot=(function(){
     s.src='assets/three.js'+(retry?'?retry='+Date.now():'');
     function failed(){
       if(!retry){setTimeout(function(){loadEngine(true);},800);return;}
-      help('3D 组件没有下载成功','请检查网络后重新加载，或直接点亮相册。');
+      help('3D 组件没有下载成功','请检查网络后重新加载。');
     }
     s.onload=function(){if(window.THREE)launch();else failed();};
     s.onerror=failed;
     document.head.appendChild(s);
   }
-  // 普通相册只在主动点击后开启，网络恢复时也不强行切换场景。
-  el('retryGift').onclick=el('liteReload').onclick=function(){location.reload();};
-  el('lightAlbum').onclick=function(){
-    api.lite=true;clearTimeout(timer);
-    veil.classList.add('album');el('liteGift').hidden=false;
-    el('liteNames').textContent=el('dedication').textContent;
-    var photos=album.photos.slice(),index=0,audio=el('recordAudio'),sound=el('liteSound');
-    if(album.backPhoto)photos.push(album.backPhoto);
-    function show(i){
-      index=(i+photos.length)%photos.length;
-      el('litePhoto').src=photos[index];
-      el('liteCount').textContent=(index+1)+' / '+photos.length;
-      el('liteWish').textContent=index===album.photos.length?'略略略':el('blessing').textContent;
-    }
-    el('litePrev').onclick=function(){show(index-1);};
-    el('liteNext').onclick=function(){show(index+1);};
-    show(0);
-    audio.onplay=function(){sound.textContent='暂停音乐';};
-    audio.onpause=function(){sound.textContent='播放音乐';};
-    sound.onclick=function(){
-      if(!audio.paused){audio.pause();return;}
-      var playing=audio.play();
-      if(playing)playing.catch(function(){sound.textContent='重试音乐';});
-    };
-    sound.onclick();
-  };
+  el('retryGift').onclick=function(){location.reload();};
   function readAlbum(id){
     var node=el(id);
     if(!node)return null;
     try{
       var data=JSON.parse(node.textContent);
       if(!Array.isArray(data.photos))throw new Error('照片列表不完整');
-      album=data;
-      if(!window.__veilGone)el('lightAlbum').hidden=!album.photos.length;
       return data;
     }catch(err){console.warn('相册加载失败',err);return null;}
   }
   var api={
-    lite:false,
     readPreview:function(){api.preview=readAlbum('giftPreview');},
     run:function(fn){start=fn;launch();},
     graphicsError:graphicsError,
@@ -3944,7 +3897,7 @@ async function prepareAlbum(){
   var preview=window.giftBoot.preview;
   if(preview){giftAlbum=preview;await loadGiftAlbum(preview);}
   var original=await window.giftBoot.album;
-  if(!original||window.giftBoot.lite)return;
+  if(!original)return;
   giftAlbum=original;dlBtn.disabled=false;
   // 用户可能在原图到达之前就打开了相框，保留当前张数并换成原图。
   if(photoViewer.open)updateOpenPhoto();
@@ -4694,7 +4647,7 @@ var renderErrShown=false;
 var qAcc=0,qN=0,qLevel=0,qCool=8; /* adaptive-quality watchdog state (see animate) */
 var pAnimT=0; /* particle twinkle clock — freezes with the 暂停 button while the sky keeps breathing */
 function animate(){
-  if(window.giftBoot.lite||(!window.__veilGone&&renderErrShown))return;
+  if(!window.__veilGone&&renderErrShown)return;
   requestAnimationFrame(animate);
   if(chefGame&&chefGame.open){clock.oldTime=performance.now();return;}
   try{
