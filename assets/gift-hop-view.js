@@ -1,4 +1,4 @@
-/* 祺祺跳礼盒。按部位合并彩色几何体，只有关节、围巾与马尾需要单独运动。 */
+/* 祺祺跳礼盒。脸和蛋身一体翻转，手脚和触角随动作摆动。 */
 function createGiftHopView(T,canvas,soft,ctx,town){
   'use strict';
   const pi=Math.PI,tau=2*pi;
@@ -38,115 +38,127 @@ function createGiftHopView(T,canvas,soft,ctx,town){
     const mesh=new T.Mesh(T.BufferGeometryUtils.mergeGeometries(parts),material);
     parent.add(mesh);return mesh;
   }
-  const red='#cf1639',scarlet='#fa3442',cream='#fff0cf',wool='#fffaf0',gold='#ffbd32';
-  const hair='#251523',lock='#442333',skin='#ffd3ad',boots='#8c2840';
-  const hero=group(scene),flip=group(hero,0,1),hips=group(flip),body=group(hips),head=group(body,0,.97,.026);
-  const tail=group(head,0,.035,-.42),scarf=group(body,0,.545,-.185);
+  const cream='#fff0cf',gold='#ffbd32',yellow='#ffcf00',white='#fffaf1';
+  const hair='#21161e',lock='#402832',skin='#ffdab7';
+  const radius=.69,pivot=.99,hero=group(scene),flip=group(hero,0,pivot),body=group(flip);
+  const shell=group(body),face=group(shell),antenna=group(shell,0,radius-.02,0);
   const legs=[],arms=[];
-  model(body,({oval,ring,cyl,tube})=>{
-    cyl(red,0,.035,0,.218,.304,.21);
-    ring(scarlet,0,-.061,0,.291,.019);
-    cyl(cream,0,.278,0,.17,.289,.56);
-    ring(wool,0,.014,0,.271,.038);
-    for(const s of [-1,1]){
-      oval(wool,.119*s,.416,.138,.102,.145,.043,.2,0,-s*.43);
-      for(let j=0;j<3;j++)oval('#a5592b',.081*s,.121+.097*j,.251-.021*j,.026);
-      // 毛线大衣的袋口
-      tube('#edb67e',.014,[.172*s,.154,.193],[.217*s,.185,.14],[.239*s,.19,.097]);
+  const profile=points=>new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),28);
+
+  // 脸是蛋壳正面偏上的一块球面，和身体共用球心、缩放及翻转轴。
+  const faceRadius=radius+.004,faceWidth=radius*.8,faceTilt=.285;
+  const surface=(x,y)=>Math.sqrt(faceRadius**2-x*x-y*y);
+  face.rotation.x=-faceTilt;
+  model(shell,({add})=>add(new T.SphereGeometry(radius,64,48),yellow,0,0,0));
+  model(antenna,({cyl,add})=>{
+    cyl(yellow,0,.075,0,.032,.042,.15,20);
+    add(new T.SphereGeometry(.099,24,16),yellow,0,.178,0);
+  });
+  const complexion=clay.clone();
+  complexion.emissive.setRGB(.13,.068,.026);
+  model(face,({add,ring})=>{
+    const angle=Math.asin(faceWidth/faceRadius);
+    add(new T.SphereGeometry(faceRadius,80,32,0,tau,0,angle),skin,0,0,0,pi/2);
+    ring('#ffb507',0,0,surface(faceWidth,0),faceWidth,.009,0);
+  },complexion);
+
+  // 将刘海、五官和眼镜从局部平面沿 Z 轴贴到蛋壳上，保留各自的浮雕厚度。
+  function onFace(build,material){
+    const mesh=model(face,build,material);
+    const {position:p,normal:n}=mesh.geometry.attributes;
+    const normal=new T.Vector3();
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),y=p.getY(i),z=surface(x,y);
+      p.setZ(i,p.getZ(i)+z);
+      normal.set(n.getX(i)+n.getZ(i)*x/z,n.getY(i)+n.getZ(i)*y/z,n.getZ(i)).normalize();
+      n.setXYZ(i,normal.x,normal.y,normal.z);
     }
-    oval(red,0,.527,0,.32,.15,.32);
-    ring(scarlet,0,.523,0,.298,.038);
-    oval(gold,0,.458,.294,.04);
-  });
-  model(scarf,({box})=>{
-    box(red,-.06,-.21,-.272,.166,.69,.068,.03,.91,0,-.18);
-    box(scarlet,.067,-.142,-.212,.15,.5,.064,.03,.97,0,.23);
-    for(const j of [0,1])box(cream,-.093+j*.005,-.38+j*.026,-.49+j*.034,.16,.016,.072,.006,.91,0,-.18);
-  });
-  for(const sign of [-1,1]){
-    const leg=group(hips,sign*.117),knee=group(leg,0,-.2),foot=group(knee,0,-.205);
-    model(leg,({cyl})=>cyl('#55354e',0,-.1,0,.091,.084,.22,14));
-    model(knee,({cyl,ring})=>{
-      cyl(boots,0,-.124,0,.097,.094,.196,18);
-      ring(wool,0,-.04,0,.09,.028);
-    });
-    model(foot,({oval,box})=>{
-      oval('#bf283a',0,0,.042,.112,.103,.166);
-      box('#542735',0,-.078,.043,.222,.062,.309,.028);
-      oval(gold,.097*sign,.031,.033,.018,.035,.034);
-    });
-    const arm=group(body,sign*.199,.45);
-    model(arm,({oval,cyl,ring})=>{
-      oval(cream,0,-.135,0,.1,.207,.107);
-      cyl(cream,0,-.21,0,.098,.11,.142,16);
-      ring(wool,0,-.282,0,.093,.027);
-      oval(red,0,-.371,.006,.09,.106,.094);
-      oval(scarlet,-sign*.044,-.35,.075,.04,.06,.044);
-    });
-    legs.push({sign,leg,knee,foot});arms.push({sign,arm});
   }
-  // 圆脸、侧分黑发、细圆框眼镜和红色发带。
-  model(head,({oval,tube,add,ring})=>{
-    oval(skin,0,0,0,.467,.455,.426);
-    oval(hair,0,.046,-.123,.502,.507,.403);
-    add(new T.SphereGeometry(1,28,12,0,tau,0,1.18).scale(.498,.51,.463),hair,0,.021,-.01);
-    for(const s of [-1,1]){
-      oval(skin,.449*s,-.066,.026,.076,.096,.055);
-      oval(gold,.466*s,-.16,.043,.026);
-      oval(hair,.412*s,.083,.144,.075,.242,.089,.21,0,s*.15);
-      tube(lock,.025,[s*.4,.16,.226],[s*.438,-.053,.192],[s*.408,-.19,.167]);
-      oval('#ff9f91',s*.254,-.127,.341,.077,.039,.012,0,s*.52);
-      oval('#341728',s*.168,-.022,.399,.058,.085,.029,0,s*.32);
-      oval('#824134',s*.167,-.056,.416,.04,.035,.014,0,s*.32);
-      oval('#fff9ed',s*.166-.016,.012,.427,.019);
-      oval('#fff5cf',s*.166+.017,-.054,.435,.009);
-      tube('#452431',.011,[s*.105,.125,.4],[s*.17,.148,.38],[s*.239,.124,.353]);
-      tube('#784533',.012,[s*.34,0,.411],[s*.432,.015,.21],[s*.47,0,.06]);
+  onFace(({add,tube,oval})=>{
+    // 刘海沿脸的上缘铺成细网格，避免长三角形穿入球面。
+    const fringe=new T.PlaneGeometry(1,1,72,10);
+    const v=fringe.attributes.position;
+    const part=new T.Vector2(.121,.408);
+    const left=new T.CubicBezierCurve(new T.Vector2(-.545,.07),new T.Vector2(-.46,.275),new T.Vector2(-.073,.18),part);
+    const right=new T.CubicBezierCurve(part,new T.Vector2(.26,.278),new T.Vector2(.432,.33),new T.Vector2(.545,.07));
+    for(let i=0;i<v.count;i++){
+      const u=(v.getX(i)+.5)*2,t=v.getY(i)+.5;
+      const {x,y}=u<1?left.getPoint(u):right.getPoint(u-1);
+      const top=Math.sqrt((faceWidth-.002)**2-x*x);
+      v.setXYZ(i,x,y+t*(top-y),.006+.014*Math.sin(pi*t));
     }
-    oval(skin,0,-.091,.424,.029,.021,.016);
-    tube('#9e4347',.012,[-.068,-.174,.394],[0,-.202,.39],[.067,-.174,.394]);
-    oval(hair,-.135,.296,.305,.306,.139,.127,.16,.13,.45);
-    oval(hair,.288,.247,.237,.124,.195,.129,-.24,.43,.57);
-    tube(lock,.024,[-.405,.172,.261],[-.25,.205,.395],[-.037,.3,.417],[.113,.4,.28]);
-    tube(lock,.017,[.174,.339,.351],[.285,.228,.351],[.385,.146,.255]);
-    // 红色贝雷帽，奶油绒边和小冬青。
-    oval('#ad1233',0,.39,-.025,.501,.141,.465,0,0,.11);
-    oval(red,-.057,.478,-.066,.539,.187,.48,0,0,.13);
-    oval(scarlet,-.138,.646,-.085,.068,.064,.063);
-    ring(cream,0,.396,-.016,.461,.024);
-    oval('#287557',.326,.443,.365,.102,.041,.038,0,0,.48);
-    oval('#155748',.397,.372,.338,.046,.081,.04,0,0,.7);
-    oval(gold,.34,.365,.4,.052);oval(wool,.315,.39,.438,.015);
+    fringe.computeVertexNormals();
+    add(fringe,hair,0,0,0);
+    tube(lock,.008,[-.412,.244,.02],[-.267,.309,.02],[-.049,.38,.02],[.103,.465,.02]);
+    tube(lock,.007,[.194,.426,.02],[.29,.377,.02],[.421,.284,.02]);
+
+    for(const s of [-1,1]){
+      oval('#ff9784',s*.33,-.185,.005,.094,.051,.014);
+      tube('#503038',.013,[s*.123,.18,.015],[s*.205,.214,.015],[s*.292,.192,.015]);
+      oval('#fffaf1',s*.215,-.018,.009,.119,.134,.027);
+      oval('#361c20',s*.208,-.012,.026,.096,.124,.022);
+      oval('#aa5830',s*.208,-.049,.038,.079,.078,.014);
+      oval('#28141b',s*.206,.006,.044,.066,.088,.013);
+      oval('#fffef6',s*.207-.028,.039,.056,.029,.029,.01);
+      oval('#ffe7ae',s*.212+.021,-.063,.054,.014,.014,.006);
+      tube('#2d1922',.016,[s*.107,.04,.026],[s*.18,.109,.029],[s*.255,.106,.031],
+        [s*.318,.068,.024],[s*.351,.096,.014]);
+    }
+    oval(skin,0,-.103,.009,.025,.02,.02);
+    const smile=new T.Shape();
+    smile.moveTo(-.103,.036);
+    smile.quadraticCurveTo(0,.009,.103,.036);
+    smile.bezierCurveTo(.092,-.135,-.092,-.135,-.103,.036);
+    add(new T.ExtrudeGeometry(smile,{depth:.008,bevelThickness:.004,bevelSize:.007,bevelSegments:2}),
+      '#8d2c34',0,-.196,.009);
+    oval('#ff726d',0,-.243,.019,.064,.033,.009);
   });
-  model(head,({ring,tube})=>{
-    for(const s of [-1,1])ring('#78442e',s*.174,-.021,.443,.149,.013,0);
-    tube('#a77339',.014,[-.029,-.014,.446],[0,.003,.45],[.029,-.014,.446]);
+  onFace(({ring,tube})=>{
+    const frame='#854429';
+    for(const s of [-1,1]){
+      ring(frame,s*.218,-.018,.048,.188,.014,0);
+      tube(frame,.012,[s*.405,0,.048],[s*.476,.009,.031],[s*.544,.005,.002]);
+    }
+    tube(frame,.014,[-.031,-.009,.048],[0,.009,.05],[.031,-.009,.048]);
   },trim);
-  model(tail,({oval,tube})=>{
-    oval(hair,0,-.196,-.145,.204,.31,.19,.52);
-    oval(hair,.046,-.37,-.277,.167,.235,.159,.54,0,-.24);
-    tube(lock,.03,[-.085,-.02,-.16],[-.13,-.257,-.369],[.023,-.51,-.425]);
-    for(const s of [-1,1])oval(red,.127*s,-.078,-.179,.145,.096,.076,.1,0,s*.32);
-    oval(scarlet,0,-.087,-.234,.077);
-  });
-  function pose(yaw,spin,squat,tuck,reach,walk,breath,look=.13){
+
+  for(const sign of [-1,1]){
+    const leg=group(flip),arm=group(body,0,-.04);
+    leg.scale.setScalar(1.27);arm.scale.setScalar(1.34);
+    model(leg,({add,oval,cyl,ring})=>{
+      cyl(yellow,0,.012,0,.113,.105,.154,24);
+      add(profile([[0,-.284],[.091,-.284],[.118,-.27],[.127,-.231],[.118,-.182],
+        [.109,-.146],[.111,-.058],[.109,-.04],[.099,-.035],[0,-.035]]),white,0,0,0);
+      for(const y of [-.069,-.103])cyl('#544752',0,y,0,.113,.113,.022,28);
+      ring(white,0,-.044,0,.103,.012);
+      oval(white,0,-.209,.062,.135,.095,.174);
+    });
+    model(arm,({add,oval})=>{
+      add(profile([[0,-.466],[.035,-.461],[.066,-.444],[.087,-.418],[.101,-.38],[.105,-.322],
+        [.111,-.25],[.123,-.16],[.12,-.084],[.093,-.01],[.063,.032],[0,.05]]),yellow,0,0,0);
+      oval(yellow,-sign*.057,-.355,.059,.063,.084,.065,-.26);
+    });
+    legs.push({sign,leg});arms.push({sign,arm});
+  }
+
+  function pose(yaw,spin,squat,tuck,reach,walk,breath,look){
     hero.rotation.y=yaw;
     flip.rotation.x=spin;
-    const bend=.08+squat*.91+tuck*1.28;
-    hips.position.y=.111+.405*Math.cos(bend)-1+.31*tuck;
-    body.rotation.x=.035+.39*squat+.48*tuck+breath*.023;
-    head.rotation.x=-look-squat*.22+tuck*.32;
-    head.rotation.y=-.1*breath;
-    tail.rotation.set(-.22*reach+.12*breath,.22*breath,.15+.42*reach);
-    scarf.rotation.set(.37*reach+.08*breath,.45+breath*.23,-.37);
-    for(const {sign,leg,knee,foot} of legs){
-      leg.rotation.x=-bend+sign*(walk*.47+reach*.25);
-      knee.rotation.x=2*bend;
-      foot.rotation.x=-bend+reach*.23;
+    const press=squat+.23*tuck;
+    const spread=1+.1*press;
+    shell.scale.set(spread,1-.18*press,spread);
+    body.position.y=-.2*squat+.05*tuck;
+    shell.rotation.set(faceTilt-look+.14*squat+.22*tuck+.014*breath,-.059*breath,0);
+    antenna.rotation.x=-.18*reach+.1*breath;
+    for(const {sign,leg} of legs){
+      const swing=sign*(walk*.83+reach*.32);
+      leg.position.set(sign*.201*spread,.383-pivot+.16*tuck,.1*tuck);
+      leg.rotation.set(-.93*tuck+swing,sign*.09,sign*(.07+.13*tuck));
     }
     for(const {sign,arm} of arms){
-      arm.rotation.x=squat*.98-tuck*.86+sign*walk*.65;
-      arm.rotation.z=sign*(.28+.06*breath+reach*1.15+squat*.32);
+      arm.position.x=sign*.568*spread;
+      arm.rotation.x=squat*.95-tuck*.93+sign*walk*.54;
+      arm.rotation.z=sign*(.49+.06*breath+reach*1.04+squat*.34);
     }
   }
   const wraps=[
@@ -255,11 +267,9 @@ function createGiftHopView(T,canvas,soft,ctx,town){
     boxAt({skin:1,r:.85,x:1.67,z:-.46,yaw:0,round:true},-.75);
     marker.visible=true;marker.position.set(1.67,-.12,-.46);
     marker.rotation.set(-.32,0,.12);marker.scale.setScalar(1.45);
-    hero.position.set(-.51,-.255,0);pose(.61,0,0,0,.78,-.65,.55,.23);
-    legs[0].leg.rotation.x=.39;legs[0].knee.rotation.x=.61;
-    legs[1].leg.rotation.x=-.87;legs[1].knee.rotation.x=.62;
-    scarf.rotation.y=.72;
-    aim(0,.58,0,3.24,.31,0);
+    hero.scale.setScalar(1.14);
+    hero.position.set(-.5,-.23,0);pose(.43,0,0,0,.76,-.65,.55,.32);
+    aim(0,.65,0,3.52,.31,0);
     renderer.render(scene,camera);
     c.drawImage(canvas,0,0);
   }
@@ -296,26 +306,26 @@ function createGiftHopView(T,canvas,soft,ctx,town){
     const walk=settling?ease((elapsed-.1)/.42):0;
     const d=mix(f*s.travel,to.length,walk)+(fall?(s.short?-.28:.52)*elapsed:0);
     const x=from.x+Math.sin(to.yaw)*d,z=from.z+Math.cos(to.yaw)*d;
-    const track=fall?ease(elapsed/.43)*.33:0;
-    const follow=track+.36*ease((d-to.length-to.r)/3);
-    aim(mix(cx,x,follow),-track*2,mix(cz,z,follow),span,tilt,camera.aspect<.62 ? .045:.012);
+    const track=fall?ease(elapsed/.43):0;
+    const follow=track*(.33+.36*ease((d-to.length-to.r)/3));
+    aim(mix(cx,x,follow),-track*.66,mix(cz,z,follow),span,tilt,camera.aspect<.62 ? .045:.012);
     const breath=Math.sin(2.7*t),prep=phase==='charge'?s.power:0;
     const h=air?4*s.height*f*(1-f):fall?-6*elapsed-12*elapsed*elapsed:0;
-    hero.scale.setScalar(1.15);
+    hero.scale.setScalar(1.14);
     hero.position.set(x,h+.083-.075*bounce,z);
     const turn=phase==='charge'?ease(elapsed/.22):air?ease((s.power*GiftHop.maxHold+elapsed)/.22):phase==='ready'?0:1;
     const goalYaw=to.yaw>pi?to.yaw-tau:to.yaw;
-    const glance=-to.sign*.56;
-    const yaw=mix(mix(glance,goalYaw,turn),next?-next.sign*.56:0,walk);
+    const glance=-to.sign*.42;
+    const yaw=mix(mix(glance,goalYaw,turn),next?-next.sign*.42:0,walk);
     const spin=air?tau*ease((f-.04)/.92):fall?elapsed*2.6:0;
     const tuck=air?Math.sin(pi*ease((f-.03)/.87)):0;
     const squat=phase==='charge' ? .21*turn+.74*prep:air?(.21+.74*s.power)*(1-ease(f/.18)):bounce*.62;
     const arms=air?(.85-.57*tuck):fall?1.45:0;
-    const look=mix(.32,.12,turn*(1-walk));
+    const look=mix(.57,.12,turn*(1-walk));
     pose(yaw,spin,squat,tuck,arms,Math.sin(walk*2*tau)*Math.min(1,Math.abs(s.travel-to.length)),breath,look);
     shadow.visible=!fall&&(d<from.r||Math.abs(d-to.length)<to.r);
     shadow.position.set(x,.098-bounce*.075,z);
-    shadow.scale.setScalar(1.05+.23*prep);shadow.material.opacity=.55/(1+Math.max(0,h));
+    shadow.scale.setScalar(1.35+.23*prep);shadow.material.opacity=.55/(1+Math.max(0,h));
     const target=next||to;
     marker.visible=phase==='ready'||phase==='charge'||(air&&f<.68)||(settling&&pan>.7);
     marker.position.set(target.x,.63+.075*breath,target.z);
@@ -327,7 +337,7 @@ function createGiftHopView(T,canvas,soft,ctx,town){
     const {forward,side}=GiftHop.journey(s);
     if(!scenery)scenery=createHopScenery(T,camera,model,starGeom);
     landscape.draw(origin+forward,side);
-    scenery(origin+forward,side,t);
+    scenery(origin+forward,side);
     snow.visible=!reduced;if(snow.visible)snowAt(cx,cz,t);
     confetti.visible=settling&&!reduced;
     if(confetti.visible){

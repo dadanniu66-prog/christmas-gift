@@ -95,12 +95,9 @@ const GiftHop=(()=>{
       s.phase='lost';return 'lost';
     }
   }
-  // 起跳先带动远景，落地后的镜头平移走完余程。换到下一对礼盒时坐标连续。
-  function journey(s){
-    const {from,to,flight,pan}=s;
-    const lead=.44*Math.min(1,s.travel/to.length);
-    const u=lead*ease(flight)+(1-lead)*pan;
-    return {forward:-from.z+(from.z-to.z)*u,side:from.x+(to.x-from.x)*u};
+  // 只有成功落地后的镜头回正会推进景色。下一跳从本次平移的终点开始。
+  function journey({from,to,pan}){
+    return {forward:-from.z+(from.z-to.z)*pan,side:from.x+(to.x-from.x)*pan};
   }
   return {create,begin,cancel,release,step,distance,maxHold,journey};
 })();

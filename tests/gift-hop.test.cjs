@@ -124,7 +124,7 @@ test('极短按压和长时间按住不会自动纠正到目标',()=>{
   }
 });
 
-test('蓄力期间景色不漂移，空翻、落地和切换站台时沿路线连续前进',()=>{
+test('蓄力、空翻及落地缓冲时景色固定，只随回正镜头向前移动',()=>{
   const s=game.create(seeded(101));
   for(let i=0;i<60;i++){
     const {from,to}=s;
@@ -133,18 +133,44 @@ test('蓄力期间景色不漂移，空翻、落地和切换站台时沿路线�
     game.step(s,.1,100);
     assert.deepEqual(game.journey(s),origin);
     game.release(s,1,hold(to.length+((i%3)-1)*to.r*.95));
+    assert.deepEqual(game.journey(s),origin);
+    while(s.phase==='air'){
+      game.step(s,1/60);
+      assert.deepEqual(game.journey(s),origin);
+    }
+    assert.equal(s.phase,'settle');
+    game.step(s,.16);
+    assert.equal(s.pan,0);
+    assert.deepEqual(game.journey(s),origin);
     let previous=origin.forward;
-    for(let frame=0;frame<150;frame++){
+    for(let frame=0;frame<40;frame++){
       game.step(s,1/60);
       const {forward,side}=game.journey(s);
       const progress=(forward+from.z)/(from.z-to.z);
-      assert.ok(forward>=previous-1e-9&&forward-previous<.3);
+      assert.ok(forward>previous);
+      assert.ok(Math.abs(progress-(s.phase==='ready'?1:s.pan))<1e-8);
       assert.ok(Math.abs(side-(from.x+(to.x-from.x)*progress))<1e-8);
-      if(frame===12)assert.ok(progress>0&&progress<.5);
       previous=forward;
       if(s.phase==='ready')break;
     }
     assert.equal(s.phase,'ready');
     assert.deepEqual(game.journey(s),{forward:-to.z,side:to.x});
+  }
+});
+
+test('跳短或跳过头时，空翻和坠落都不会推进景色',()=>{
+  for(const seconds of [0,game.maxHold]){
+    const s=game.create(seeded(42));
+    jump(s);
+    game.step(s,.71);
+    const origin=game.journey(s);
+    game.begin(s,1,0);
+    game.release(s,1,seconds*1000);
+    for(let frame=0;frame<100;frame++){
+      game.step(s,1/60);
+      assert.deepEqual(game.journey(s),origin);
+    }
+    assert.equal(s.phase,'lost');
+    assert.equal(s.count,1);
   }
 });

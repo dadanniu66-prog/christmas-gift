@@ -340,7 +340,7 @@ function createHopScenery(T,camera,model,starGeom){
     return mesh.geometry;
   }
   const noise=i=>{const a=Math.sin(91.93*i+783)*24843.52;return a-Math.floor(a);};
-  return (forward,side,t)=>{
+  return (forward,side)=>{
     const depth=55,height=2*depth/camera.projectionMatrix.elements[5],width=height*camera.aspect;
     const position=(forward+16)/6.23;
     slots.forEach((mesh,j)=>{
@@ -356,7 +356,7 @@ function createHopScenery(T,camera,model,starGeom){
       const x=sign*((tall ? .215:.222)+(tall ? .344:.266)*age+drift);
       const y=.145+.53*age+.72*age*age+.03*noise(i*7);
       const scale=Math.min(width,height*1.08)*(.047+.083*age)*Math.min(1,age*7);
-      mesh.position.set(x*width,(.5-y)*height+.1*Math.sin(t+i),-depth);
+      mesh.position.set(x*width,(.5-y)*height,-depth);
       mesh.rotation.set(kind===5 ? .12:.31+.16*age,sign*(noise(i*81)*.63-.23),0);
       mesh.scale.setScalar(scale*(.85+.24*noise(i+24)));
       mesh.material.color.setScalar(.46+.22*age);
